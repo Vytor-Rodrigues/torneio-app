@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torneio FIFA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#090e1a; --bg2:#0d1526; --card:#121b30; --card2:#17223b; --line:#233050; --line2:#2d3c62;
+  --text:#eaf0fb; --muted:#8693b2; --dim:#5d6a8a;
+  --accent:#c6ff3d; --accent-ink:#0f1a00; --cyan:#3fd2ff; --gold:#ffcf4a; --red:#ff5b6e; --green:#35dd8a;
+  --r:14px;
+  --head:"Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:
+    radial-gradient(1100px 520px at 85% -12%, #15324d 0%, transparent 62%),
+    radial-gradient(800px 460px at -12% 4%, #1a3320 0%, transparent 58%),
+    var(--bg);
+  color:var(--text); font:15px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  min-height:100vh; -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+
+/* header */
+.top{padding:22px 0 10px}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--accent);display:grid;place-items:center;flex:none;box-shadow:0 0 0 4px rgba(198,255,61,.12)}
+.logo svg{width:26px;height:26px}
+.brand h1{font-family:var(--head);font-weight:800;font-size:30px;letter-spacing:.5px;text-transform:uppercase;margin:0;line-height:1}
+.brand .sub{color:var(--muted);font-size:13px;margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--line);font-size:12px;color:var(--text)}
+.pill.acc{background:rgba(198,255,61,.12);border-color:rgba(198,255,61,.35);color:var(--accent)}
+.pill.time{background:rgba(63,210,255,.1);border-color:rgba(63,210,255,.35);color:var(--cyan)}
+
+.tabs{display:flex;gap:6px;margin:18px 0 4px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:1px solid var(--line);background:var(--card);padding:9px 16px;border-radius:99px;white-space:nowrap;font-weight:600;font-size:14px;color:var(--muted)}
+.tab:hover{color:var(--text);border-color:var(--line2)}
+.tab.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+main{padding:14px 0 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card + .card{margin-top:14px}
+.grid2 > .card + .card, .pgrid > .card + .card, .kogrid > .tie + .tie{margin-top:0}
+h2{font-family:var(--head);font-weight:800;text-transform:uppercase;letter-spacing:.4px;font-size:24px;margin:0 0 12px}
+h3{font-family:var(--head);font-weight:700;text-transform:uppercase;letter-spacing:.4px;font-size:19px;margin:0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid2.one{grid-template-columns:1fr}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}}
+
+/* buttons */
+.btn{border:1px solid var(--line2);background:var(--card2);padding:10px 16px;border-radius:10px;font-weight:600}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{background:transparent;border-color:rgba(255,91,110,.5);color:var(--red)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.end{justify-content:flex-end}
+.spacer{flex:1}
+
+/* setup */
+.field{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.field:first-of-type{border-top:0}
+.field > span{font-weight:600}
+.field .hint{grid-column:2;margin:-6px 0 0;color:var(--muted);font-size:13px}
+@media (max-width:640px){.field{grid-template-columns:1fr}.field .hint{grid-column:1}}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:8px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.seg.sm button{padding:5px 11px;font-size:13px}
+.txt{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+.txt:focus{border-color:var(--accent)}
+.txt::placeholder{color:var(--dim)}
+.txt.num{width:84px;text-align:center;font-weight:700}
+.plist{display:grid;gap:8px;margin-top:6px}
+.prow{display:grid;grid-template-columns:28px auto 1fr;gap:10px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.prow.nog{grid-template-columns:28px 1fr}
+.prow.duo{grid-template-columns:28px auto 1fr 1fr 1fr}
+.prow.duo.nog{grid-template-columns:28px 1fr 1fr 1fr}
+.prow .n{font-family:var(--head);font-weight:700;color:var(--dim);font-size:18px;text-align:center}
+.prow .txt{background:var(--card)}
+@media (max-width:720px){
+  .prow.duo,.prow.duo.nog{grid-template-columns:28px 1fr}
+  .prow.duo .seg{grid-column:2}
+  .prow.duo .txt{grid-column:1 / -1}
+}
+.pairmode{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.pairmode .lbl{font-size:13px;color:var(--muted);font-weight:600}
+.pots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pot{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px;align-content:start}
+.pot h3{margin:0;font-size:16px}
+.pot h3 span{color:var(--muted);font-weight:500;font-size:13px}
+.pot .txt{background:var(--card)}
+.subh{margin:16px 0 8px;font-size:16px}
+@media (max-width:620px){ .pots{grid-template-columns:1fr} }
+/* sorteio animado */
+.show-bg{position:fixed;inset:0;z-index:50;background:rgba(5,8,16,.84);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;animation:fadeIn .25s ease}
+.show{width:min(880px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border:1px solid var(--line2);border-radius:18px;padding:18px 20px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.show-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.show-h h2{margin:0;font-family:var(--head);font-size:28px;letter-spacing:.5px}
+.show-n{color:var(--muted);font-size:14px;font-weight:600;white-space:nowrap}
+.show-pots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.spot{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.spot h4,.gcol h4{margin:0 0 8px;font-family:var(--head);font-size:19px;letter-spacing:.4px}
+.spot h4 small{color:var(--muted);font-family:system-ui,sans-serif;font-size:12px;font-weight:500;letter-spacing:0;margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:5px 11px;border-radius:99px;background:var(--card2);border:1px solid var(--line2);font-size:14px;font-weight:600;transition:transform .1s,background .1s,opacity .3s}
+.chip.hot{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);transform:scale(1.1);box-shadow:0 0 16px rgba(198,255,61,.55)}
+.chip.gone{opacity:.22;text-decoration:line-through;transform:scale(.94)}
+.show-stage{margin:14px 0;min-height:100px;display:grid;place-items:center;align-content:center;text-align:center;background:radial-gradient(ellipse at 50% 0,rgba(198,255,61,.13),transparent 70%),var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stage-t{color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px}
+.stage-p{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:6px;font-family:var(--head);font-size:30px;font-weight:700}
+.stage-p b{color:var(--gold)}
+.slot{min-width:130px;padding:4px 14px;border-radius:10px;border:2px dashed var(--line2);color:var(--dim)}
+.slot.on{border:2px solid var(--accent);color:var(--text);background:rgba(198,255,61,.08)}
+.show-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.rcard{display:flex;gap:8px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-weight:600;font-size:14px}
+.rcard .n{font-family:var(--head);color:var(--accent);font-size:19px;min-width:18px}
+.show-grp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px}
+.gcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.gcol{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:6px;align-content:start;transition:border-color .2s,box-shadow .2s}
+.gcol.hot{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 22px rgba(198,255,61,.25)}
+.gslot{min-height:32px;border:1px dashed var(--line2);border-radius:8px;padding:5px 9px;font-size:14px;font-weight:600;color:var(--dim)}
+.gslot.on{border-style:solid;background:var(--card2);color:var(--text)}
+.show-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@media (max-width:640px){
+  .show{display:flex;flex-direction:column;padding:14px}
+  .show-h{order:-2} .show-stage{order:-1;margin:0 0 12px;min-height:84px}   /* no celular o destaque fica no topo */
+  .show-pots,.show-grp{grid-template-columns:1fr}
+  .gcols{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .gslot{font-size:13px;min-height:28px;padding:4px 7px}
+  .stage-p{font-size:22px;gap:8px} .slot{min-width:90px;padding:3px 10px}
+  .chip{font-size:13px;padding:4px 9px}
+}
+@media (prefers-reduced-motion:reduce){ .pop,.show-bg{animation:none} }
+.seg button:disabled{opacity:.3;cursor:not-allowed}
+.gcount{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 2px;align-items:center}
+.gcount .pill.bad{border-color:rgba(255,91,110,.5);color:var(--red)}
+.err{background:rgba(255,91,110,.1);border:1px solid rgba(255,91,110,.4);color:#ffc0c8;padding:10px 12px;border-radius:10px;margin-top:12px;font-size:14px}
+.steps{display:flex;gap:8px;margin-bottom:14px;color:var(--muted);font-size:13px;font-weight:600}
+.steps b{color:var(--accent)}
+.fmts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.fmt{text-align:left;border:1px solid var(--line);background:var(--bg2);border-radius:12px;padding:12px 14px;display:grid;gap:3px}
+.fmt:hover{border-color:var(--line2)}
+.fmt.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;background:rgba(198,255,61,.06)}
+.fmt b{font-family:var(--head);font-size:21px;text-transform:uppercase;letter-spacing:.3px;line-height:1.1}
+.fmt .cls{font-size:13px;color:var(--text)}
+.fmt .meta{font-size:12px;color:var(--muted)}
+.fmt .tm{font-weight:700;color:var(--accent);font-size:14px;margin-top:4px}
+.est{display:flex;gap:14px 26px;flex-wrap:wrap;align-items:center;background:rgba(63,210,255,.06);border:1px solid rgba(63,210,255,.3);border-radius:12px;padding:14px 16px;margin-top:4px}
+.est .big{font-family:var(--head);font-size:34px;font-weight:800;color:var(--cyan);line-height:1}
+.est .lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:700}
+.est .part{font-size:13.5px}
+.est .part b{display:block;font-size:15px}
+
+/* rounds */
+.round{margin-top:18px}
+.round:first-child{margin-top:0}
+.round-h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.round-h h2{margin:0}
+.glabel{font-family:var(--head);font-weight:700;text-transform:uppercase;letter-spacing:.6px;font-size:14px;color:var(--cyan);margin:0 0 8px}
+.bye{font-size:13px;color:var(--muted);padding:8px 12px;border:1px dashed var(--line2);border-radius:10px;margin-top:8px}
+.matches{display:grid;gap:10px}
+
+.match{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.match.done{border-color:var(--line2)}
+.match .mlabel{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.mrow{display:grid;grid-template-columns:1fr 50px 14px 50px 1fr;gap:8px;align-items:center}
+.side{min-width:0}
+.side b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side.h{text-align:right}
+.side.win b{color:var(--accent)}
+.side.tbd b{color:var(--dim);font-weight:600}
+.x{text-align:center;color:var(--dim);font-weight:700}
+.score{width:50px;height:48px;text-align:center;background:var(--card);border:1px solid var(--line2);border-radius:10px;font-family:var(--head);font-size:26px;font-weight:800;outline:none;padding:0}
+.score:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(198,255,61,.18)}
+.score:disabled{opacity:.7;background:transparent}
+.score.pen{width:44px;height:38px;font-size:20px}
+
+.sct{margin-top:10px;display:flex;justify-content:center}
+.sct button{border:1px solid var(--line);background:transparent;border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:600;color:var(--muted);display:inline-flex;gap:8px;align-items:center}
+.sct button:hover{color:var(--text);border-color:var(--line2)}
+.tag{font-size:11.5px;padding:1px 7px;border-radius:99px;background:var(--card2);color:var(--muted)}
+.tag.ok{background:rgba(53,221,138,.14);color:var(--green)}
+.tag.warn{background:rgba(255,207,74,.14);color:var(--gold)}
+.tag.bad{background:rgba(255,91,110,.15);color:var(--red)}
+.scp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media (max-width:560px){.scp{grid-template-columns:1fr}}
+.scs{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.scs-h{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px;font-size:13.5px}
+.scs-h b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub-h{font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--dim);font-weight:700;margin:8px 0 2px}
+.step{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;font-size:14px}
+.step > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.step.og > span{color:var(--muted)}
+.stepper{display:inline-flex;align-items:center;gap:4px;flex:none}
+.stepper button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line2);background:var(--card2);font-weight:700;font-size:16px;line-height:1}
+.stepper button:disabled{opacity:.3;cursor:not-allowed}
+.stepper b{min-width:22px;text-align:center;font-family:var(--head);font-size:19px}
+.note{font-size:12.5px;color:var(--muted);margin-top:8px;text-align:center}
+
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--dim);font-weight:700;text-align:center;padding:6px 4px;border-bottom:1px solid var(--line)}
+.tbl td{text-align:center;padding:9px 4px;border-bottom:1px solid var(--line)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl th.l,.tbl td.l{text-align:left}
+.tbl td.name{font-weight:600;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbl td.name small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.tbl td.pts{font-family:var(--head);font-weight:800;font-size:19px;color:var(--accent)}
+.tbl .pos{width:34px}
+.posb{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--card2);font-weight:700;font-size:13px}
+.tbl tr.q .posb{background:var(--accent);color:var(--accent-ink)}
+.tbl tr.rp .posb{background:var(--cyan);color:#00222e}
+.tbl tr.mb .posb{background:var(--gold);color:#2a1d00}
+.legend i.rp{background:var(--cyan)}
+.legend i.mb{background:var(--gold)}
+.tbl tr.zero td{color:var(--dim)}
+.tbl .big{font-family:var(--head);font-weight:800;font-size:20px}
+.tscroll{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.legend{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);margin-top:10px}
+.legend i{width:12px;height:12px;border-radius:4px;background:var(--accent);display:inline-block}
+@media (max-width:480px){.hide-sm{display:none}}
+
+/* KO tab */
+.kogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin-bottom:14px}
+.kosec{font-family:var(--head);font-weight:700;text-transform:uppercase;letter-spacing:.6px;font-size:15px;color:var(--cyan);margin:6px 0 8px}
+.tie{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.tie.final{border-color:rgba(255,207,74,.45);box-shadow:0 0 0 1px rgba(255,207,74,.12) inset}
+.tie-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.tie .matches{gap:8px}
+.agg{display:flex;justify-content:center;gap:8px;font-size:13.5px;color:var(--muted);margin-top:10px}
+.agg b{color:var(--text)}
+.pens{margin-top:10px;background:rgba(63,210,255,.07);border:1px solid rgba(63,210,255,.3);border-radius:10px;padding:10px}
+.pens .ph{text-align:center;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--cyan);font-weight:700;margin-bottom:6px}
+.pens .mrow{grid-template-columns:1fr 44px 14px 44px 1fr}
+.res{margin-top:10px;text-align:center;font-weight:600;font-size:14px;color:var(--green)}
+.res.gold{color:var(--gold)}
+.champ{display:flex;align-items:center;gap:16px;padding:18px;border-radius:var(--r);margin-bottom:14px;
+  background:linear-gradient(120deg, rgba(255,207,74,.18), rgba(198,255,61,.08));border:1px solid rgba(255,207,74,.5)}
+.champ .trophy{font-size:44px;line-height:1}
+.champ .lbl{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--gold);font-weight:700}
+.champ .nm{font-family:var(--head);font-weight:800;font-size:34px;text-transform:uppercase;line-height:1.05}
+.podium{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:13.5px;color:var(--muted)}
+.podium b{color:var(--text)}
+.preview{display:grid;gap:8px;margin-top:10px}
+.pv{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.pv .vs{color:var(--dim);font-weight:700}
+.pv span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv .r{text-align:right}
+.lockbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:rgba(63,210,255,.07);border:1px solid rgba(63,210,255,.3);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+
+/* painel */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.pgrid.one{grid-template-columns:1fr}
+.pgrid .card{padding:14px}
+.pgrid h2{font-size:20px;margin-bottom:6px}
+@media (max-width:560px){.pgrid{grid-template-columns:1fr}}
+@media (max-width:980px){.tbl.compact .opt{display:none}}
+.tbl.compact td{padding:7px 3px}
+.tbl tr.hl td{background:rgba(63,210,255,.09)}
+.tbl tr.hl td.name{color:var(--cyan)}
+.pnav{margin-top:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--bg2);border-radius:99px;padding:6px 13px;font-size:13px;font-weight:600;color:var(--muted)}
+.chip span{opacity:.7;font-weight:500;margin-left:4px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.navrow{display:grid;grid-template-columns:52px 1fr 52px;gap:10px;align-items:center;margin-bottom:12px}
+.navbtn{width:52px;height:52px;border-radius:14px;border:1px solid var(--line2);background:var(--card2);font-size:30px;line-height:1;font-weight:600;display:grid;place-items:center;padding-bottom:4px}
+.navbtn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.navbtn:disabled{opacity:.3;cursor:not-allowed}
+.ctx{text-align:center;min-width:0}
+.ctx b{display:block;font-family:var(--head);font-weight:800;text-transform:uppercase;font-size:26px;letter-spacing:.4px;line-height:1.1}
+.ctx span{color:var(--muted);font-size:13.5px}
+.match-big .match{padding:18px 14px;border-color:var(--line2)}
+.match-big .mrow{grid-template-columns:1fr 66px 16px 66px 1fr;gap:10px}
+.match-big .score{width:66px;height:62px;font-size:36px}
+.match-big .side b{font-size:18px}
+@media (max-width:480px){.match-big .mrow{grid-template-columns:1fr 54px 12px 54px 1fr;gap:6px}.match-big .score{width:54px;height:54px;font-size:30px}.match-big .side b{font-size:15px}}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line2);background:transparent;padding:0}
+.dot.done{background:var(--green);border-color:var(--green)}
+.dot.cur{outline:2px solid var(--accent);outline-offset:3px}
+.pcta{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:12px;border-radius:12px;background:rgba(198,255,61,.07);border:1px solid rgba(198,255,61,.3);font-weight:600}
+.pcta.gold{background:rgba(255,207,74,.1);border-color:rgba(255,207,74,.45);color:var(--gold)}
+.pcta.gold b{color:var(--text)}
+.remain{text-align:center;font-size:13px;color:var(--cyan);margin-top:10px}
+
+/* chaveamento */
+.bcard{padding:16px 16px 20px;background:radial-gradient(420px 260px at 50% 45%, rgba(255,207,74,.10), transparent 70%), var(--card)}
+.bhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.bhead h2{margin:0}
+.bwrap{overflow-x:auto;padding:4px 2px 8px}
+.bk{--slot:52px;--bline:var(--line2);display:grid;align-items:center;row-gap:8px}
+.bh{font-size:11px;text-transform:uppercase;letter-spacing:.7px;font-weight:700;color:var(--cyan);white-space:nowrap}
+.bh.r{text-align:right}
+.bh.c{text-align:center;color:var(--gold)}
+.bcol{height:var(--H);display:flex;flex-direction:column;justify-content:space-around}
+.conn{width:9px;border:2px solid var(--bline);position:relative}
+.conn.l{border-left:0;border-radius:0 10px 10px 0}
+.conn.r{border-right:0;border-radius:10px 0 0 10px;align-self:flex-end}
+.conn::after{content:"";position:absolute;top:50%;width:7px;height:2px;margin-top:-1px;background:var(--bline)}
+.conn.l::after{left:100%}
+.conn.r::after{right:100%}
+.conn.done{border-color:var(--accent)}
+.conn.done::after{background:var(--accent)}
+.bslot{display:flex;align-items:stretch;width:100%;height:var(--slot);padding:0;border:1px solid var(--line2);background:var(--bg2);border-radius:10px;overflow:hidden;text-align:left;transition:border-color .15s, box-shadow .15s}
+.bslot:hover{border-color:var(--muted)}
+.bslot .bn{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:0 8px;gap:1px}
+.bslot .bn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;font-weight:700}
+.bslot .bn small{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bslot .bs{width:36px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;background:var(--card2);font-family:var(--head);font-weight:800;font-size:22px;border-left:1px solid var(--line2)}
+.bslot .bs i,.frow b i{font-style:normal;font-size:11px;font-family:Inter, sans-serif;font-weight:600;margin-top:2px;opacity:.8}
+.bslot.r{flex-direction:row-reverse;text-align:right}
+.bslot.r .bs{border-left:0;border-right:1px solid var(--line2)}
+.bslot.win{border-color:var(--accent)}
+.bslot.win .bs{background:var(--accent);color:var(--accent-ink)}
+.bslot.win .bn b{color:var(--accent)}
+.bslot.lose{opacity:.45}
+.bslot.tbd b{color:var(--dim);font-weight:600}
+.bslot.cur,.fbox.cur,.third.cur{box-shadow:0 0 0 3px rgba(63,210,255,.45)}
+.center{display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;padding:0;min-width:0}
+.ctop{align-self:end;display:flex;flex-direction:column;align-items:center;gap:6px;padding-bottom:10px}
+.cbot{align-self:start;width:100%;display:flex;flex-direction:column;gap:8px;padding-top:10px}
+.trophy-svg{width:72px;height:auto;filter:drop-shadow(0 8px 20px rgba(255,207,74,.35))}
+.flabel{font-family:var(--head);font-weight:800;font-size:22px;letter-spacing:3px;color:var(--gold);text-align:center;line-height:1}
+.fbox{width:100%;padding:0;border:1px solid rgba(255,207,74,.55);background:var(--bg2);border-radius:12px;overflow:hidden;text-align:left}
+.frow{display:flex;align-items:stretch;height:44px}
+.frow + .frow{border-top:1px solid var(--line2)}
+.frow span{flex:1;min-width:0;display:flex;align-items:center;padding:0 10px;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frow b{width:40px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;background:var(--card2);font-family:var(--head);font-weight:800;font-size:22px;border-left:1px solid var(--line2)}
+.frow.w span{color:var(--gold)}
+.frow.w b{background:var(--gold);color:#241a00}
+.frow.l{opacity:.5}
+.frow.tbd span{color:var(--dim);font-weight:600}
+.champbox{width:100%;border:1px dashed rgba(255,207,74,.45);border-radius:12px;padding:8px 10px;text-align:center;min-width:0}
+.champbox small{display:block;font-size:10px;letter-spacing:1.2px;color:var(--gold);text-transform:uppercase;font-weight:700}
+.champbox b{display:block;font-family:var(--head);font-size:21px;text-transform:uppercase;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim)}
+.champbox.on{border-style:solid;background:linear-gradient(120deg, rgba(255,207,74,.22), rgba(198,255,61,.08))}
+.champbox.on b{color:var(--text)}
+.third{width:100%;border:1px solid var(--line2);background:var(--bg2);border-radius:10px;padding:6px 9px;text-align:left}
+.third small{display:block;font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:2px}
+.trow{display:flex;justify-content:space-between;gap:8px;font-size:12.5px}
+.trow span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trow.w{color:var(--accent);font-weight:700}
+
+/* meus torneios */
+.homebtn{margin-left:auto;padding:8px 14px;font-size:14px;white-space:nowrap}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.tcard{background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r);padding:14px;display:grid;gap:8px;align-content:start}
+.tcard.done{border-color:rgba(255,207,74,.45)}
+.tcard-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tcard-h h3{font-size:22px;line-height:1.1;min-width:0;overflow-wrap:anywhere}
+.tcard-h .pill{flex:none}
+.tchamp{font-size:14px;color:var(--gold)}
+.tchamp b{color:var(--text)}
+
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px;align-items:center}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-weight:600}
+.empty{color:var(--muted);text-align:center;padding:20px 8px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top" id="top"></header>
+  <main id="app"></main>
+</div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+'use strict';
+const OLD_KEY = 'torneio-fifa-v1';      // versão antiga: um torneio só
+const LIB_KEY = 'torneio-fifa-lib-v1';  // biblioteca: vários torneios salvos
+const LETTERS = ['A','B','C','D'];
+const PLAYER_OPTS = [8, 9, 10, 11, 12, 13, 14, 15, 16];   // ímpares só no solo
+const app = document.getElementById('app');
+const topEl = document.getElementById('top');
+const ui = { tab: 'painel', open: {}, err: '', cur: null };
+let lib = loadLib();
+let state = lib.items.find(t => t.id === lib.current) || null;
+
+/* ---------- utils ---------- */
+function uid(){ return Math.random().toString(36).slice(2, 10); }
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function loadLib(){
+  let l = null;
+  try { const s = localStorage.getItem(LIB_KEY); if(s) l = JSON.parse(s); } catch(e){}
+  if(!l || !Array.isArray(l.items)){
+    l = { current:null, items:[] };
+    // traz o torneio salvo pela versão antiga para dentro da biblioteca
+    try { const old = migrate(JSON.parse(localStorage.getItem(OLD_KEY) || 'null')); if(old){ l.items.push(old); l.current = old.id; } } catch(e){}
+  }
+  l.items = l.items.map(migrate).filter(Boolean);
+  return l;
+}
+function save(){
+  if(state){
+    state.updatedAt = Date.now();
+    const i = lib.items.findIndex(t => t.id === state.id);
+    if(i < 0) lib.items.push(state); else lib.items[i] = state;
+  }
+  lib.current = state ? state.id : null;
+  try { localStorage.setItem(LIB_KEY, JSON.stringify(lib)); localStorage.removeItem(OLD_KEY); } catch(e){}
+}
+// roda uma função "dentro" de outro torneio (para montar os cards da lista)
+function withState(s, fn){ const prev = state; state = s; try { return fn(); } finally { state = prev; } }
+function newState(){
+  return { v:2, id:uid(), createdAt:Date.now(), updatedAt:Date.now(), phase:'setup', step:1,
+    config:{ name:`Torneio ${lib.items.length + 1}`, players:8, mode:'solo', groups:2, groupSize:4, perGroup:4,
+             rLegs:1, qfLegs:1, sfLegs:1, finalLegs:1, thirdPlace:false, minutes:7, consoles:1, pairMode:'draw' },
+    teams:[], groups:{}, matches:[], byes:[], ko:null };
+}
+// converte torneios salvos na versão anterior (sempre 2 grupos, semifinal)
+function migrate(s){
+  if(!s || !s.config || !Array.isArray(s.teams)) return null;
+  if(!s.id) s.id = uid();
+  if(!s.createdAt) s.createdAt = Date.now();
+  if(!s.updatedAt) s.updatedAt = s.createdAt;
+  const c = s.config;
+  if(c.groups == null){ c.groups = 2; c.perGroup = 2; }
+  if(c.players == null){ const n = s.teams.length || (c.groupSize || 4) * 2; c.players = c.mode === 'duplas' ? n * 2 : n; }
+  // antes uma única opção valia para todas as fases antes da final
+  if(c.qfLegs == null) c.qfLegs = c.sfLegs || 1;
+  if(c.rLegs == null) c.rLegs = c.sfLegs || 1;
+  if(c.minutes == null) c.minutes = 7;
+  if(c.consoles == null) c.consoles = 1;
+  // torneios antigos: se já tinham duplas digitadas (ou já começaram), mantém digitação; senão usa o sorteio
+  if(!c.pairMode) c.pairMode = s.phase === 'setup' && !s.teams.some(t => (t.players || []).some(p => (p.name || '').trim())) ? 'draw' : 'manual';
+  if(s.ko && !s.ko.order){
+    const T = s.ko.ties;
+    const src = { SF1:[{seed:'A1'},{seed:'B2'}], SF2:[{seed:'B1'},{seed:'A2'}], F:[{w:'SF1'},{w:'SF2'}], T3:[{l:'SF1'},{l:'SF2'}] };
+    const rd = { SF1:'SF', SF2:'SF', F:'F', T3:'T3' };
+    Object.keys(T).forEach(id => { T[id].src = src[id]; T[id].round = rd[id]; });
+    s.ko.size = 4; s.ko.order = ['SF1','SF2','T3','F'].filter(id => T[id]);
+  }
+  return s;
+}
+const cfg = () => state.config;
+const isDuplas = () => state.config.mode === 'duplas';
+const groupIds = () => LETTERS.slice(0, cfg().groups);
+const participants = (c = cfg()) => c.mode === 'duplas' ? c.players / 2 : c.players;
+const team = id => state.teams.find(t => t.id === id);
+const getMatch = id => state.matches.find(m => m.id === id);
+const played = m => !!m && Number.isInteger(m.hg) && Number.isInteger(m.ag);
+const other = s => s === 'h' ? 'a' : 'h';
+const groupLabel = g => cfg().groups === 1 ? 'Grupo único' : `Grupo ${g}`;
+function displayName(id){
+  const t = team(id); if(!t) return '—';
+  if(t.name && t.name.trim()) return t.name.trim();
+  if(isDuplas()){ const n = t.players.map(p => p.name.trim()).filter(Boolean); if(n.length) return n.join(' & '); }
+  return 'Sem nome';
+}
+function playerNames(id){ const t = team(id); return t ? t.players.map(p => p.name || 'Jogador').join(' & ') : ''; }
+function subNames(id){ if(!isDuplas()) return ''; const p = playerNames(id); return p === displayName(id) ? '' : p; }
+function num(n){ return n < 0 ? '−' + (-n) : String(n); }
+function fmtTime(min){
+  if(min < 60) return `${min} min`;
+  const h = Math.floor(min / 60), m = min % 60;
+  return m ? `${h}h ${String(m).padStart(2, '0')}min` : `${h}h`;
+}
+function newTeam(){ return { id:uid(), name:'', group:null, players:[{id:uid(),name:''},{id:uid(),name:''}] }; }
+function newMatch(o){ return Object.assign({ id:uid(), hg:null, ag:null, goals:{h:{},a:{}}, og:{h:{},a:{}} }, o); }
+
+/* ---------- formatos e tempo ---------- */
+// tamanhos dos grupos: o mais igual possível (com número ímpar, os primeiros grupos ficam com 1 a mais)
+function sizesOf(P, G){ const b = Math.floor(P / G), x = P % G; return Array.from({ length:G }, (_, i) => b + (i < x ? 1 : 0)); }
+const groupSize = g => sizesOf(participants(), cfg().groups)[LETTERS.indexOf(g)];
+// grupos de 3+ e mata-mata que fecha em 2, 4 ou 8 classificados
+// f = { G grupos, S maior grupo, s menor grupo, q classificados por grupo, best melhores (q+1)º entre os grupos, rep repescagem }
+function formats(P){
+  const out = [];
+  for(const G of [2, 3, 4, 1]){
+    const sz = sizesOf(P, G), S = sz[0], s = sz[G - 1], even = S === s;
+    if(s < 3 || (G === 1 && S > 8)) continue;
+    const add = o => out.push(Object.assign({ P, G, S, s, best:0, rep:false }, o));
+    if(G === 3){
+      // 3 grupos (só com grupos iguais, para comparar os melhores 2º/3º de forma justa)
+      if(!even) continue;
+      add({ q:1, best:1 });            // 1º de cada + melhor 2º → semifinal
+      add({ q:2, best:2 });            // 2 de cada + 2 melhores 3º → quartas
+      continue;
+    }
+    // 2 grupos de 4+ também podem levar 4 de cada → quartas de final
+    const qs = G === 1 ? (S >= 5 ? [4, 2] : [2]) : G === 2 ? (s >= 4 ? [2, 4] : [2]) : [2];
+    qs.forEach(q => add({ q }));
+    // repescagem: 1º direto, 2º e 3º disputam as vagas restantes
+    if(s >= 4) add({ q:3, rep:true });
+  }
+  // preferência do usuário: quartas de final primeiro; depois grupos iguais; depois o mais curto
+  const qf = f => mainSize(f) === 8 ? 1 : 0, eq = f => f.S === f.s ? 1 : 0;
+  return out.sort((a, b) => (qf(b) - qf(a)) || (qf(a) && qf(b) ? (eq(b) - eq(a)) || (estimate(a).total - estimate(b).total) : 0));
+}
+const curFmt = () => { const c = cfg(), sz = sizesOf(participants(), c.groups);
+  return { P:participants(), G:c.groups, S:sz[0], s:sz[sz.length - 1], q:c.perGroup, best:c.best || 0, rep:!!c.rep }; };
+const sameFmt = (a, b) => a.G === b.G && a.S === b.S && a.q === b.q && (a.best || 0) === (b.best || 0) && !!a.rep === !!b.rep;
+const mainSize = f => f.rep ? 2 * f.G : f.G * f.q + (f.best || 0);   // tamanho da chave principal (após a repescagem)
+function setFmt(f){ Object.assign(cfg(), { groups:f.G, groupSize:f.S, perGroup:f.q, best:f.best || 0, rep:!!f.rep }); }
+function fixFormat(force){
+  const fs = formats(participants());
+  if(force || !fs.some(f => sameFmt(f, curFmt()))) setFmt(fs[0]);
+}
+const LEG_KEY = { R:'rLegs', QF:'qfLegs', SF:'sfLegs', F:'finalLegs' };
+const STAGE_NAME = { R:'Repescagem', QF:'Quartas de final', SF:'Semifinais', F:'Final' };
+function legsOf(round, c = cfg()){ return round === 'T3' ? 1 : (c[LEG_KEY[round]] || 1); }
+// fases do mata-mata que existem no formato escolhido, na ordem
+function stagesOf(f){ const B = mainSize(f), s = []; if(f.rep) s.push('R'); if(B === 8) s.push('QF'); if(B >= 4) s.push('SF'); s.push('F'); return s; }
+function koName(B){ return B === 2 ? 'final' : B === 4 ? 'semifinal' : 'quartas de final'; }
+const fmtSizes = f => sizesOf(f.P || f.G * f.S, f.G);
+const ordinal = n => `${n}º`;
+function fmtText(f){
+  const B = mainSize(f), sz = fmtSizes(f);
+  const title = f.G === 1 ? `1 grupo de ${f.S}`
+    : f.S === f.s ? `${f.G} grupos de ${f.S}`
+    : `${f.G} grupos (${sz.slice(0, -1).join(', ')} e ${sz[sz.length - 1]})`;
+  if(f.best){
+    const pos = ordinal(f.q + 1);
+    return { title, cls: f.q === 1 ? `1º de cada grupo + melhor ${pos} → ${koName(B)}`
+                                   : `${f.q} melhores de cada grupo + ${f.best} melhores ${pos} → ${koName(B)}` };
+  }
+  if(f.rep){
+    const where = B === 2 ? 'na final' : B === 4 ? 'na semifinal' : 'nas quartas';
+    return { title: title + ' + repescagem',
+      cls: f.G === 1 ? `1º direto ${where} · 2º x 3º na repescagem` : `1º de cada grupo direto ${where} · 2º e 3º na repescagem` };
+  }
+  return { title, cls: f.G === 1 ? `${f.q} melhores → ${koName(B)}` : `${f.q} melhores de cada grupo → ${koName(B)}` };
+}
+function estimate(f, c = cfg()){
+  const { G } = f, cons = Math.max(1, c.consoles || 1), min = c.minutes || 7;
+  const sz = fmtSizes(f), rr = n => n % 2 ? n : n - 1;   // rodadas de um grupo de n
+  const rounds = Math.max(...sz.map(rr));
+  const groupGames = sz.reduce((t, n) => t + n * (n - 1) / 2, 0);
+  let groupSlots = 0;   // grupos de tamanhos diferentes têm rodadas e jogos por rodada diferentes
+  for(let r = 0; r < rounds; r++) groupSlots += Math.ceil(sz.reduce((t, n) => t + (r < rr(n) ? Math.floor(n / 2) : 0), 0) / cons);
+  const B = mainSize(f);
+  let koGames = 0, koSlots = 0;
+  if(f.rep){ const l = legsOf('R', c); koGames += G * l; koSlots += l * Math.ceil(G / cons); }
+  for(let ties = B / 2; ties > 1; ties /= 2){ const l = legsOf(ties === 4 ? 'QF' : 'SF', c); koGames += ties * l; koSlots += l * Math.ceil(ties / cons); }
+  koGames += c.finalLegs; koSlots += c.finalLegs;
+  if(c.thirdPlace && B >= 4){ koGames += 1; if(cons < 2) koSlots += 1; }
+  return { rounds, groupGames, koGames, groupMin: groupSlots * min, koMin: koSlots * min, total: (groupSlots + koSlots) * min, koSlots };
+}
+
+/* ---------- setup ---------- */
+function ensureTeams(){
+  const n = participants(), gl = groupIds();
+  while(state.teams.length < n) state.teams.push(newTeam());
+  if(state.teams.length > n) state.teams.length = n;
+  const c = Object.fromEntries(gl.map(g => [g, 0]));
+  state.teams.forEach(t => {
+    if(!gl.includes(t.group)) t.group = null;
+    if(t.group){ if(c[t.group] >= groupSize(t.group)) t.group = null; else c[t.group]++; }
+  });
+  state.teams.forEach(t => { if(!t.group){ t.group = gl.find(g => c[g] < groupSize(g)); c[t.group]++; } });
+}
+function shuffle(a){
+  for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+// potes do sorteio de duplas: cada dupla = 1 do Pote A (os que mais jogam) + 1 do Pote B (os que menos jogam)
+function ensurePots(){
+  const n = participants();
+  if(!state.pots) state.pots = { A:[], B:[] };
+  for(const k of ['A', 'B']){ const p = state.pots[k]; while(p.length < n) p.push(''); if(p.length > n) p.length = n; }
+}
+const pairsDrawn = () => state.teams.some(t => t.players.some(p => p.name.trim()));
+function drawPairs(){
+  ensurePots();
+  const A = state.pots.A.map(s => s.trim()), B = state.pots.B.map(s => s.trim());
+  if(A.some(x => !x) || B.some(x => !x)){ ui.err = `Preencha os ${A.length} nomes do Pote A e os ${B.length} do Pote B.`; return; }
+  const all = [...A, ...B].map(x => x.toLowerCase()), di = all.findIndex((x, i) => all.indexOf(x) !== i);
+  if(di >= 0){ ui.err = `O nome "${[...A, ...B][di]}" aparece duas vezes.`; return; }
+  const a = shuffle(A.slice()), b = shuffle(B.slice());
+  state.teams.forEach((t, i) => { t.players[0].name = a[i]; t.players[1].name = b[i]; t.name = ''; });
+  ui.err = '';
+  return { A, B, pairs: a.map((x, i) => [x, b[i]]) };   // para a animação
+}
+// sorteia um por um e vai distribuindo A, B, A, B… (como num sorteio de verdade)
+function drawGroups(){
+  const gl = groupIds();
+  const pool = state.teams.map(t => displayName(t.id));
+  const idx = shuffle(state.teams.map((_, i) => i));
+  const picks = idx.map((ti, k) => { state.teams[ti].group = gl[k % gl.length]; return { i:ti, name:pool[ti], g:gl[k % gl.length] }; });
+  state.teams.sort((a, b) => a.group.localeCompare(b.group));
+  return { pool, picks, gl };   // para a animação
+}
+
+/* ---------- sorteio animado ---------- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let show = null;   // { el, skip }
+function openShow(title, inner){
+  closeShow();
+  const el = document.createElement('div');
+  el.className = 'show-bg';
+  el.innerHTML = `<div class="show" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+      <div class="show-h"><h2>🎲 ${esc(title)}</h2><span class="show-n" data-s="count"></span></div>
+      ${inner}
+      <div class="show-foot">
+        <button class="btn ghost" data-s="skip">Pular animação ⏭</button>
+        <button class="btn primary" data-s="done" style="display:none">Pronto ✓</button>
+      </div></div>`;
+  document.body.appendChild(el);
+  const s = { el, skip: matchMedia('(prefers-reduced-motion: reduce)').matches };
+  el.querySelector('[data-s="skip"]').onclick = () => { s.skip = true; };
+  el.querySelector('[data-s="done"]').onclick = closeShow;
+  return show = s;
+}
+function closeShow(){ if(show){ show.el.remove(); show = null; } }
+function finishShow(s, msg){
+  s.el.querySelector('[data-s="stage"]').innerHTML = `<div class="stage-p pop">${msg}</div>`;
+  s.el.querySelector('[data-s="count"]').textContent = '';
+  s.el.querySelector('[data-s="skip"]').style.display = 'none';
+  const done = s.el.querySelector('[data-s="done"]'); done.style.display = ''; done.focus();
+}
+const pause = (s, ms) => s.skip ? null : sleep(ms);
+const chips = names => names.map((n, i) => `<span class="chip" data-i="${i}">${esc(n)}</span>`).join('');
+// pisca entre os nomes que sobraram no pote, desacelera e para no sorteado
+async function spin(s, box, target){
+  const live = [...box.querySelectorAll('.chip:not(.gone)')];
+  const steps = 12;
+  for(let k = 0; k < steps && !s.skip && live.length > 1; k++){
+    live.forEach(c => c.classList.remove('hot'));
+    (k === steps - 1 ? target : live[Math.floor(Math.random() * live.length)]).classList.add('hot');
+    await sleep(35 + k * k * 0.9);
+  }
+  live.forEach(c => c.classList.remove('hot'));
+  target.classList.add('gone');
+}
+async function showPairs({ A, B, pairs }){
+  const s = openShow('Sorteio das duplas', `
+    <div class="show-pots">
+      <div class="spot"><h4>Pote A <small>os que mais jogam</small></h4><div class="chips" data-s="A">${chips(A)}</div></div>
+      <div class="spot"><h4>Pote B <small>os que menos jogam</small></h4><div class="chips" data-s="B">${chips(B)}</div></div>
+    </div>
+    <div class="show-stage" data-s="stage"></div>
+    <div class="show-res" data-s="res"></div>`);
+  const $ = k => s.el.querySelector(`[data-s="${k}"]`);
+  await pause(s, 500);
+  for(const [i, [a, b]] of pairs.entries()){
+    if(!show || show !== s) return;   // fechou no meio
+    $('count').textContent = `Dupla ${i + 1} de ${pairs.length}`;
+    $('stage').innerHTML = `<div class="stage-t">Dupla ${i + 1}</div>
+      <div class="stage-p"><span class="slot" data-s="sa">?</span><b>&amp;</b><span class="slot" data-s="sb">?</span></div>`;
+    await spin(s, $('A'), $('A').querySelector(`[data-i="${A.indexOf(a)}"]`));
+    $('sa').textContent = a; $('sa').classList.add('on', 'pop');
+    await pause(s, 250);
+    await spin(s, $('B'), $('B').querySelector(`[data-i="${B.indexOf(b)}"]`));
+    $('sb').textContent = b; $('sb').classList.add('on', 'pop');
+    await pause(s, 650);
+    $('res').insertAdjacentHTML('beforeend', `<div class="rcard pop"><span class="n">${i + 1}</span>${esc(a)} &amp; ${esc(b)}</div>`);
+  }
+  finishShow(s, `✅ ${pairs.length} duplas formadas!`);
+}
+async function showGroups({ pool, picks, gl }){
+  const s = openShow('Sorteio dos grupos', `
+    <div class="show-grp">
+      <div class="spot"><h4>Pote <small>${pool.length} ${isDuplas() ? 'duplas' : 'jogadores'}</small></h4><div class="chips" data-s="pool">${chips(pool)}</div></div>
+      <div class="gcols">${gl.map(g => `<div class="gcol" data-g="${g}"><h4>Grupo ${g}</h4>${'<div class="gslot">—</div>'.repeat(groupSize(g))}</div>`).join('')}</div>
+    </div>
+    <div class="show-stage" data-s="stage"></div>`);
+  const $ = k => s.el.querySelector(`[data-s="${k}"]`);
+  await pause(s, 500);
+  for(const [k, p] of picks.entries()){
+    if(!show || show !== s) return;
+    $('count').textContent = `${k + 1} de ${picks.length}`;
+    const col = s.el.querySelector(`.gcol[data-g="${p.g}"]`);
+    s.el.querySelectorAll('.gcol').forEach(c => c.classList.toggle('hot', c === col));
+    $('stage').innerHTML = `<div class="stage-t">Vaga no Grupo ${p.g}</div><div class="stage-p"><span class="slot">?</span><b>→</b><span>Grupo ${p.g}</span></div>`;
+    await spin(s, $('pool'), $('pool').querySelector(`[data-i="${p.i}"]`));
+    const sl = $('stage').querySelector('.slot'); sl.textContent = p.name; sl.classList.add('on', 'pop');
+    const slot = col.querySelector('.gslot:not(.on)'); slot.textContent = p.name; slot.classList.add('on', 'pop');
+    await pause(s, 600);
+  }
+  s.el.querySelectorAll('.gcol').forEach(c => c.classList.remove('hot'));
+  finishShow(s, `✅ Grupos sorteados!`);
+}
+function roundRobin(ids){
+  const arr = ids.slice(); if(arr.length % 2) arr.push(null);
+  const n = arr.length, rounds = [];
+  for(let r = 0; r < n - 1; r++){
+    const games = []; let bye = null;
+    for(let i = 0; i < n / 2; i++){
+      const a = arr[i], b = arr[n - 1 - i];
+      if(a === null) bye = b; else if(b === null) bye = a;
+      else games.push((r % 2 && i === 0) ? [b, a] : [a, b]);
+    }
+    rounds.push({ games, bye });
+    arr.splice(1, 0, arr.pop());
+  }
+  return rounds;
+}
+function startTournament(){
+  const d = isDuplas();
+  const errs = [];
+  if(d && cfg().pairMode === 'draw' && !pairsDrawn()){ ui.err = 'Preencha os potes e clique em "Sortear duplas" antes de começar.'; return; }
+  state.teams.forEach((t, i) => {
+    if(d){ if(t.players.some(p => !p.name.trim())) errs.push(`Preencha os 2 jogadores da dupla ${i+1}.`); }
+    else if(!t.name.trim()) errs.push(`Preencha o nome do jogador ${i+1}.`);
+  });
+  groupIds().forEach(g => {
+    const n = state.teams.filter(t => t.group === g).length, S = groupSize(g);
+    if(n !== S) errs.push(`O Grupo ${g} precisa ter ${S} ${d ? 'duplas' : 'jogadores'} (está com ${n}).`);
+  });
+  if(!errs.length){
+    const names = state.teams.map(t => displayName(t.id).toLowerCase());
+    const dup = names.find((n, i) => names.indexOf(n) !== i);
+    if(dup) errs.push(`Há nomes repetidos: "${dup}".`);
+  }
+  if(errs.length){ ui.err = errs.slice(0, 4).join('<br>'); return; }
+  ui.err = '';
+  state.teams.forEach(t => {
+    t.players.forEach(p => p.name = p.name.trim());
+    t.name = d ? displayName(t.id) : t.name.trim();
+  });
+  state.groups = Object.fromEntries(groupIds().map(g => [g, state.teams.filter(t => t.group === g).map(t => t.id)]));
+  state.matches = []; state.byes = []; state.ko = null;
+  groupIds().forEach(g => roundRobin(state.groups[g]).forEach((r, i) => {
+    r.games.forEach(([h, a]) => state.matches.push(newMatch({ stage:'G', group:g, round:i+1, home:h, away:a })));
+    if(r.bye) state.byes.push({ group:g, round:i+1, team:r.bye });
+  }));
+  state.phase = 'groups'; ui.tab = 'painel'; ui.cur = null;
+}
+
+/* ---------- standings ---------- */
+function tally(ids, ms){
+  const r = {}; ids.forEach(id => r[id] = { id, j:0, v:0, e:0, d:0, gp:0, gc:0, pts:0 });
+  ms.forEach(m => {
+    const H = r[m.home], A = r[m.away]; if(!H || !A) return;
+    H.j++; A.j++; H.gp += m.hg; H.gc += m.ag; A.gp += m.ag; A.gc += m.hg;
+    if(m.hg > m.ag){ H.v++; A.d++; H.pts += 3; }
+    else if(m.hg < m.ag){ A.v++; H.d++; A.pts += 3; }
+    else { H.e++; A.e++; H.pts++; A.pts++; }
+  });
+  return Object.values(r).map(x => (x.sg = x.gp - x.gc, x));
+}
+function standings(g){
+  const ids = state.groups[g] || [];
+  const ms = state.matches.filter(m => m.stage === 'G' && m.group === g && played(m));
+  const rows = tally(ids, ms);
+  const cmp = (a, b) => (b.pts - a.pts) || (b.v - a.v) || (b.sg - a.sg) || (b.gp - a.gp);
+  rows.sort(cmp);
+  const out = []; let i = 0;
+  while(i < rows.length){
+    let j = i + 1; while(j < rows.length && cmp(rows[i], rows[j]) === 0) j++;
+    const block = rows.slice(i, j);
+    if(block.length > 1){
+      const ids2 = block.map(b => b.id);
+      const mm = Object.fromEntries(tally(ids2, ms.filter(m => ids2.includes(m.home) && ids2.includes(m.away))).map(x => [x.id, x]));
+      block.sort((a, b) => { const A = mm[a.id], B = mm[b.id];
+        return (B.pts - A.pts) || (B.sg - A.sg) || (B.gp - A.gp) || displayName(a.id).localeCompare(displayName(b.id)); });
+    }
+    out.push(...block); i = j;
+  }
+  return out;
+}
+const groupMatches = () => state.matches.filter(m => m.stage === 'G');
+const groupsLeft = () => groupMatches().filter(m => !played(m)).length;
+
+/* ---------- knockout ---------- */
+function koPlan(G, q, rep = false, best = 0){
+  const B = rep ? 2 * G : G * q + best, S = (g, p) => ({ seed:g + p }), W = id => ({ w:id }), L = id => ({ l:id });
+  const X = n => ({ seed:'X' + n });   // X1 = melhor (q+1)º entre os grupos, X2 = o segundo melhor
+  const t = [];
+  if(best){
+    // 3 grupos: modelo para a prévia; no início do mata-mata os cruzamentos são ajustados (crossPairs) para não repetir grupo
+    if(B === 4) t.push(['SF1','Semifinal 1','SF',[S('A',1), X(1)]], ['SF2','Semifinal 2','SF',[S('B',1), S('C',1)]]);
+    else t.push(['QF1','Quartas 1','QF',[S('A',1), X(2)]], ['QF2','Quartas 2','QF',[S('C',1), S('B',2)]],
+                ['QF3','Quartas 3','QF',[S('B',1), X(1)]], ['QF4','Quartas 4','QF',[S('A',2), S('C',2)]],
+                ['SF1','Semifinal 1','SF',[W('QF1'), W('QF2')]], ['SF2','Semifinal 2','SF',[W('QF3'), W('QF4')]]);
+  }
+  else if(rep){
+    // repescagem cruzada: 2º de um grupo x 3º de outro; o vencedor enfrenta um 1º colocado
+    if(G === 1){ t.push(['R1','Repescagem','R',[S('A',2), S('A',3)]], ['F','Final','F',[S('A',1), W('R1')]]); }
+    else if(G === 2){
+      t.push(['R1','Repescagem 1','R',[S('A',2), S('B',3)]], ['R2','Repescagem 2','R',[S('B',2), S('A',3)]],
+             ['SF1','Semifinal 1','SF',[S('A',1), W('R2')]], ['SF2','Semifinal 2','SF',[S('B',1), W('R1')]]);
+    } else {
+      t.push(['R1','Repescagem 1','R',[S('A',2), S('B',3)]], ['R2','Repescagem 2','R',[S('B',2), S('A',3)]],
+             ['R3','Repescagem 3','R',[S('C',2), S('D',3)]], ['R4','Repescagem 4','R',[S('D',2), S('C',3)]],
+             ['QF1','Quartas 1','QF',[S('A',1), W('R3')]], ['QF2','Quartas 2','QF',[S('D',1), W('R2')]],
+             ['QF3','Quartas 3','QF',[S('B',1), W('R4')]], ['QF4','Quartas 4','QF',[S('C',1), W('R1')]],
+             ['SF1','Semifinal 1','SF',[W('QF1'), W('QF2')]], ['SF2','Semifinal 2','SF',[W('QF3'), W('QF4')]]);
+    }
+  }
+  else if(B === 2) t.push(['F','Final','F',[S('A',1), S('A',2)]]);
+  else if(B === 4){
+    if(G === 1) t.push(['SF1','Semifinal 1','SF',[S('A',1), S('A',4)]], ['SF2','Semifinal 2','SF',[S('A',2), S('A',3)]]);
+    else t.push(['SF1','Semifinal 1','SF',[S('A',1), S('B',2)]], ['SF2','Semifinal 2','SF',[S('B',1), S('A',2)]]);
+  } else {
+    if(G === 4) t.push(['QF1','Quartas 1','QF',[S('A',1), S('B',2)]], ['QF2','Quartas 2','QF',[S('C',1), S('D',2)]],
+                       ['QF3','Quartas 3','QF',[S('B',1), S('A',2)]], ['QF4','Quartas 4','QF',[S('D',1), S('C',2)]]);
+    else t.push(['QF1','Quartas 1','QF',[S('A',1), S('B',4)]], ['QF2','Quartas 2','QF',[S('B',2), S('A',3)]],
+                ['QF3','Quartas 3','QF',[S('B',1), S('A',4)]], ['QF4','Quartas 4','QF',[S('A',2), S('B',3)]]);
+    t.push(['SF1','Semifinal 1','SF',[W('QF1'), W('QF2')]], ['SF2','Semifinal 2','SF',[W('QF3'), W('QF4')]]);
+  }
+  if(B >= 4){ t.push(['T3','Disputa de 3º lugar','T3',[L('SF1'), L('SF2')]]); t.push(['F','Final','F',[W('SF1'), W('SF2')]]); }
+  return { B, ties: t.map(([id, label, round, src]) => ({ id, label, round, src })) };
+}
+function seedLabel(seed, short = false){
+  const g = seed[0], p = seed.slice(1);
+  if(g === 'X') return `${p === '1' ? 'Melhor' : '2º melhor'} ${cfg().perGroup + 1}º`;
+  return cfg().groups === 1 ? `${p}º colocado` : short ? `${p}º do ${g}` : `${p}º Grupo ${g}`;
+}
+const cmpRows = (a, b) => (b.pts - a.pts) || (b.v - a.v) || (b.sg - a.sg) || (b.gp - a.gp) || displayName(a.id).localeCompare(displayName(b.id));
+// ranking entre grupos de quem terminou em uma posição (ex.: todos os 3º colocados)
+function crossRank(pos){ return groupIds().map(g => standings(g)[pos - 1]).filter(Boolean).sort(cmpRows); }
+// quem ocupa cada vaga do mata-mata pela classificação atual
+function liveSeeds(c = cfg()){
+  const seeds = {};
+  groupIds().forEach(g => standings(g).slice(0, c.perGroup).forEach((row, i) => seeds[g + (i + 1)] = row.id));
+  if(c.best) crossRank(c.perGroup + 1).slice(0, c.best).forEach((row, i) => seeds['X' + (i + 1)] = row.id);
+  return seeds;
+}
+// 3 grupos: monta os cruzamentos evitando jogo entre times do mesmo grupo (o 1º de melhor campanha pega o adversário mais fraco)
+function crossPairs(seeds, c){
+  const grp = k => team(seeds[k]).group, row = k => standings(grp(k)).find(r => r.id === seeds[k]);
+  const F = groupIds().map(g => g + '1').sort((a, b) => cmpRows(row(a), row(b)));
+  if(c.best === 1){
+    const opp = F.find(k => grp(k) !== grp('X1'));
+    const rest = F.filter(k => k !== opp);
+    return { SF1:[{ seed:opp }, { seed:'X1' }], SF2:rest.map(k => ({ seed:k })) };
+  }
+  const perms = a => a.length < 2 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
+  let bestOpt = null;
+  for(const xs of [['X2', 'X1'], ['X1', 'X2']]) for(const ss of perms(groupIds().map(g => g + '2'))){
+    const o = { QF1:[F[0], xs[0]], QF2:[F[2], ss[0]], QF3:[F[1], xs[1]], QF4:[ss[1], ss[2]] };
+    const bad = Object.values(o).filter(([a, b]) => grp(a) === grp(b)).length;
+    if(!bestOpt || bad < bestOpt.bad) bestOpt = { o, bad };
+    if(!bad) break;
+  }
+  return Object.fromEntries(Object.entries(bestOpt.o).map(([id, ks]) => [id, ks.map(k => ({ seed:k }))]));
+}
+function startKO(auto = false){
+  if(groupsLeft() || state.ko) return;
+  const c = cfg(), plan = koPlan(c.groups, c.perGroup, !!c.rep, c.best || 0);
+  const seeds = liveSeeds(c);
+  const fix = c.best ? crossPairs(seeds, c) : {};
+  plan.ties.forEach(p => { if(fix[p.id]) p.src = fix[p.id]; });
+  state.ko = { size:plan.B, seeds, ties:{}, order:[] };
+  plan.ties.forEach(p => {
+    if(p.round === 'T3' && !c.thirdPlace) return;
+    const legs = legsOf(p.round, c);
+    const t = { id:p.id, label:p.label, round:p.round, src:p.src, legs:[], pen:{ a:null, b:null } };
+    for(let l = 1; l <= legs; l++){ const m = newMatch({ stage:'K', tie:p.id, leg:l }); state.matches.push(m); t.legs.push(m.id); }
+    state.ko.ties[p.id] = t; state.ko.order.push(p.id);
+  });
+  state.phase = 'ko'; ui.cur = null; if(!auto && ui.tab !== 'painel') ui.tab = 'mata';
+}
+function srcTeam(src){
+  if(src.seed) return state.ko.seeds[src.seed] || null;
+  const r = tieResult(src.w || src.l);
+  return (src.w ? r.winner : r.loser) || null;
+}
+function tieTeams(id){ const t = state.ko && state.ko.ties[id]; return t ? t.src.map(srcTeam) : [null, null]; }
+function teamsOf(m){
+  if(m.stage === 'G') return [m.home, m.away];
+  const [a, b] = tieTeams(m.tie);
+  return m.leg === 1 ? [a, b] : [b, a];
+}
+function tieResult(id){
+  const t = state.ko && state.ko.ties[id]; if(!t) return { ready:false, legs:[] };
+  const [a, b] = tieTeams(id);
+  const legs = t.legs.map(getMatch);
+  const r = { ready: !!(a && b), a, b, ga:0, gb:0, done:false, legs };
+  if(!r.ready) return r;
+  r.done = legs.every(played);
+  legs.forEach(m => { if(!played(m)) return; if(m.leg === 1){ r.ga += m.hg; r.gb += m.ag; } else { r.ga += m.ag; r.gb += m.hg; } });
+  if(!r.done) return r;
+  if(r.ga !== r.gb){ r.winner = r.ga > r.gb ? a : b; }
+  else {
+    r.needPens = true;
+    const pa = t.pen.a, pb = t.pen.b;
+    if(Number.isInteger(pa) && Number.isInteger(pb) && pa !== pb){ r.winner = pa > pb ? a : b; r.byPens = true; }
+  }
+  if(r.winner) r.loser = r.winner === a ? b : a;
+  return r;
+}
+
+/* ---------- scorers ---------- */
+function sideTeam(m, s){ const [h, a] = teamsOf(m); return s === 'h' ? h : a; }
+function assigned(m, s){
+  const own = team(sideTeam(m, s)), opp = team(sideTeam(m, other(s)));
+  let n = 0;
+  if(own) own.players.forEach(p => n += (m.goals[s][p.id] || 0));
+  if(opp) opp.players.forEach(p => n += (m.og[s][p.id] || 0));
+  return n;
+}
+function adjust(m, kind, s, pid, dir){
+  const bag = m[kind][s];
+  const score = s === 'h' ? m.hg : m.ag;
+  if(dir > 0 && (!Number.isInteger(score) || assigned(m, s) >= score)) return;
+  const v = Math.max(0, (bag[pid] || 0) + dir);
+  if(v) bag[pid] = v; else delete bag[pid];
+}
+function artilharia(){
+  const map = {};
+  if(!isDuplas()){
+    state.teams.forEach(t => map[t.id] = { id:t.id, name:displayName(t.id), team:'', g:0, og:0 });
+    state.matches.forEach(m => { if(!played(m)) return; const [h, a] = teamsOf(m); if(!h || !a) return; map[h].g += m.hg; map[a].g += m.ag; });
+  } else {
+    state.teams.forEach(t => t.players.forEach(p => map[p.id] = { id:p.id, name:p.name || 'Jogador', team:displayName(t.id), g:0, og:0 }));
+    state.matches.forEach(m => {
+      if(!played(m)) return;
+      ['h','a'].forEach(s => {
+        const t = team(sideTeam(m, s)); if(!t) return;
+        t.players.forEach(p => {
+          map[p.id].g += (m.goals[s][p.id] || 0);
+          map[p.id].og += (m.og[other(s)][p.id] || 0);
+        });
+      });
+    });
+  }
+  return Object.values(map).map(x => (x.total = x.g - x.og, x))
+    .sort((x, y) => (y.total - x.total) || (y.g - x.g) || x.name.localeCompare(y.name));
+}
+function teamGoals(){
+  const map = {}; state.teams.forEach(t => map[t.id] = { id:t.id, gp:0, gc:0, j:0 });
+  state.matches.forEach(m => { if(!played(m)) return; const [h, a] = teamsOf(m); if(!h || !a) return;
+    map[h].gp += m.hg; map[h].gc += m.ag; map[h].j++; map[a].gp += m.ag; map[a].gc += m.hg; map[a].j++; });
+  return Object.values(map).sort((x, y) => (y.gp - x.gp) || (x.gc - y.gc) || displayName(x.id).localeCompare(displayName(y.id)));
+}
+function unassignedGoals(){
+  let n = 0;
+  state.matches.forEach(m => { if(!played(m)) return; const [h, a] = teamsOf(m); if(!h || !a) return;
+    n += Math.max(0, m.hg - assigned(m, 'h')) + Math.max(0, m.ag - assigned(m, 'a')); });
+  return n;
+}
+function ranks(list, key){ let last = null, pos = 0; return list.map((x, i) => { if(key(x) !== last){ pos = i + 1; last = key(x); } return pos; }); }
+
+/* ---------- render: header ---------- */
+const BALL = '<svg viewBox="0 0 24 24" fill="none" stroke="#0f1a00" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M12 7.2l4.3 3.1-1.6 5h-5.4l-1.6-5z" fill="#0f1a00"/><path d="M12 7.2V2.9M16.3 10.3l4.1-1.4M14.7 15.3l2.5 3.6M9.3 15.3l-2.5 3.6M7.7 10.3L3.6 8.9"/></svg>';
+function finished(){ return !!(state.ko && tieResult('F').winner); }
+function progressText(){
+  if(state.phase === 'setup') return 'Configuração';
+  const g = groupMatches(), done = g.length - groupsLeft();
+  if(!state.ko) return `Fase de grupos · ${done}/${g.length} jogos`;
+  return finished() ? 'Encerrado' : 'Mata-mata';
+}
+function renderTop(){
+  if(!state){
+    topEl.innerHTML = `<div class="brand"><div class="logo">${BALL}</div><div><h1>Meus torneios</h1>
+      <div class="sub"><span>${lib.items.length ? `${lib.items.length} torneio(s) salvo(s) neste navegador` : 'Nenhum torneio salvo ainda'}</span></div></div></div>`;
+    return;
+  }
+  const c = cfg();
+  const tabs = state.phase === 'setup' ? '' : `<nav class="tabs">${[
+    ['painel','Painel'],['rodadas','Rodadas'],['classificacao','Classificação'],['gols', isDuplas() ? 'Artilharia e gols' : 'Artilharia'],['mata','Mata-mata'],['torneio','Torneio']
+  ].map(([k, l]) => `<button class="tab ${ui.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}">${l}</button>`).join('')}</nav>`;
+  topEl.innerHTML = `
+    <div class="brand">
+      <div class="logo">${BALL}</div>
+      <div>
+        <h1 data-live="tname">${esc(c.name || 'Torneio FIFA')}</h1>
+        <div class="sub">
+          ${state.phase === 'setup' ? '<span>Montagem do torneio</span>' : `
+            <span class="pill">${isDuplas() ? 'Duplas' : 'Solo'} · ${c.players} jogadores</span>
+            <span class="pill">${fmtText(curFmt()).title}</span>
+            <span class="pill acc">${progressText()}</span>`}
+        </div>
+      </div>
+      <button class="btn ghost homebtn" data-act="home" title="Sair deste torneio (ele continua salvo)">☰ Meus torneios</button>
+    </div>${tabs}`;
+}
+
+/* ---------- render: setup ---------- */
+function seg(key, opts, cur, cls = ''){
+  return `<div class="seg ${cls}">${opts.map(([v, l]) => `<button data-act="cfg" data-key="${key}" data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+}
+function estimateBox(){
+  const e = estimate(curFmt()), c = cfg();
+  return `<div class="est">
+    <div><div class="lbl">Duração estimada</div><div class="big">≈ ${fmtTime(e.total)}</div></div>
+    <div class="part"><span class="muted">Fase de grupos</span><b>${e.groupGames} jogos · ${e.rounds} rodadas · ${fmtTime(e.groupMin)}</b></div>
+    <div class="part"><span class="muted">Mata-mata</span><b>${e.koGames} jogos · ${fmtTime(e.koMin)}</b></div>
+    <div class="small muted" style="flex-basis:100%">${c.minutes} min por partida${c.consoles > 1 ? `, ${c.consoles} partidas ao mesmo tempo` : ', uma partida por vez'}. Não inclui intervalos entre os jogos.</div>
+  </div>`;
+}
+function renderSetup(){
+  const c = cfg(), d = isDuplas();
+  if(state.step === 1){
+    fixFormat();
+    const P = participants(), B = mainSize(curFmt());
+    const fmts = formats(P).map(f => {
+      const t = fmtText(f), e = estimate(f);
+      return `<button class="fmt ${sameFmt(f, curFmt()) ? 'on' : ''}" data-act="fmt" data-g="${f.G}" data-s="${f.S}" data-q="${f.q}" data-b="${f.best}" data-r="${f.rep ? 1 : 0}">
+        <b>${t.title}</b><span class="cls">${t.cls}</span>
+        <span class="meta">${e.groupGames + e.koGames} jogos no total · ${f.S === f.s ? f.S - 1 : `${f.s - 1} ou ${f.S - 1}`} jogos por ${d ? 'dupla' : 'jogador'} nos grupos</span>
+        ${!f.rep && f.q >= f.S ? `<span class="meta" style="color:var(--gold)">Todos avançam: os grupos definem os cruzamentos</span>` : ''}
+        ${f.S !== f.s ? `<span class="meta" style="color:var(--gold)">Grupos de tamanhos diferentes: no grupo menor cada um joga 1 jogo a menos</span>` : ''}
+        <span class="tm">⏱ ≈ ${fmtTime(e.total)}</span></button>`;
+    }).join('');
+    const legFields = stagesOf(curFmt()).map(s => `<div class="field"><span>${STAGE_NAME[s]}</span>${seg(LEG_KEY[s], [[1,'Jogo único'],[2,'Ida e volta']], legsOf(s))}
+        ${s === 'F' ? '<p class="hint">Escolha jogo único ou ida e volta para cada fase. Empate no placar (ou no agregado, na ida e volta) é decidido nos pênaltis.</p>' : ''}</div>`).join('');
+    return `<section class="card">
+      <div class="steps"><b>1. Regras</b><span>›</span><span>2. Participantes e grupos</span></div>
+      <h2>Novo torneio</h2>
+      <div class="field"><span>Nome do torneio</span><input class="txt" data-field="tname" data-k="tname" value="${esc(c.name)}" placeholder="Ex.: Copa da Firma"></div>
+      <div class="field"><span>Número de jogadores</span><div class="seg">${PLAYER_OPTS.map(n => `<button data-act="cfg" data-key="players" data-v="${n}" class="${c.players === n ? 'on' : ''}" ${d && n % 2 ? 'disabled title="Número ímpar só no modo solo"' : ''}>${n}</button>`).join('')}</div>
+        ${d ? '<p class="hint">Números ímpares só no modo solo.</p>' : ''}</div>
+      <div class="field"><span>Modo</span>${seg('mode', [['solo','Solo (1x1)'],['duplas','Duplas (2x2)']], c.mode)}
+        <p class="hint">${d ? `${c.players} jogadores = <b style="color:var(--text)">${P} duplas</b>. Nos resultados você pode marcar quem da dupla fez cada gol.` : `${c.players} jogadores, cada um por si.`}</p></div>
+      <div class="field" style="align-items:start"><span style="padding-top:8px">Formato</span><div class="fmts">${fmts}</div>
+        <p class="hint">Todos jogam contra todos dentro do grupo, uma vez. Vitória 3, empate 1, derrota 0.</p></div>
+      ${legFields}
+      ${B > 2 ? `<div class="field"><span>Disputa de 3º lugar</span>${seg('thirdPlace', [[0,'Não'],[1,'Sim']], c.thirdPlace ? 1 : 0)}</div>` : ''}
+      <div class="field"><span>Minutos por partida</span><div class="row"><input class="txt num" inputmode="numeric" maxlength="2" data-field="minutes" data-k="minutes" value="${c.minutes}"><span class="muted small">min</span></div></div>
+      <div class="field"><span>Partidas ao mesmo tempo</span>${seg('consoles', [[1,'1'],[2,'2'],[3,'3'],[4,'4']], c.consoles)}
+        <p class="hint">Quantos consoles/TVs vocês têm. Com mais de um, jogos da mesma rodada acontecem juntos.</p></div>
+      ${estimateBox()}
+      <div class="row end" style="margin-top:14px"><button class="btn primary" data-act="step" data-v="2">Próximo: participantes →</button></div>
+    </section>`;
+  }
+  ensureTeams();
+  const gl = groupIds(), multi = gl.length > 1;
+  const counts = gl.map(g => { const n = state.teams.filter(t => t.group === g).length, S = groupSize(g); return `<span class="pill ${n !== S ? 'bad' : ''}">Grupo ${g}: ${n}/${S}</span>`; }).join('');
+  const draw = d && c.pairMode === 'draw';
+  if(draw) ensurePots();
+  const potCol = (k, label, sub) => `<div class="pot"><h3>Pote ${k} <span>${sub}</span></h3>
+      ${state.pots[k].map((v, i) => `<input class="txt" data-field="pot" data-pot="${k}" data-i="${i}" data-k="pot-${k}-${i}" value="${esc(v)}" placeholder="${label} ${i + 1}">`).join('')}</div>`;
+  const pairBox = !d ? '' : `
+    <div class="pairmode"><span class="lbl">Como montar as duplas</span>
+      ${seg('pairMode', [['draw', '🎲 Sortear (Pote A + Pote B)'], ['manual', '✍️ Digitar as duplas']], c.pairMode)}</div>
+    ${draw ? `<p class="muted small" style="margin:8px 0">Coloque no <b>Pote A</b> os que mais jogam e no <b>Pote B</b> os que menos jogam. Cada dupla sai com 1 de cada pote.</p>
+      <div class="pots">${potCol('A', 'Jogador', 'os que mais jogam')}${potCol('B', 'Jogador', 'os que menos jogam')}</div>
+      <div class="row end" style="margin:10px 0 4px"><button class="btn ${pairsDrawn() ? 'ghost' : 'primary'}" data-act="draw-pairs">🎲 ${pairsDrawn() ? 'Sortear duplas de novo' : 'Sortear duplas'}</button></div>` : ''}`;
+  const showList = !draw || pairsDrawn();
+  const rows = state.teams.map((t, i) => `
+    <div class="prow ${d ? 'duo' : ''} ${multi ? '' : 'nog'}">
+      <span class="n">${i + 1}</span>
+      ${multi ? `<div class="seg sm">${gl.map(g => `<button data-act="setgroup" data-id="${t.id}" data-v="${g}" class="${t.group === g ? 'on' : ''}">${g}</button>`).join('')}</div>` : ''}
+      ${d ? `
+        <input class="txt" data-field="player-name" data-id="${t.id}" data-p="0" data-k="p0-${t.id}" value="${esc(t.players[0].name)}" placeholder="Jogador 1">
+        <input class="txt" data-field="player-name" data-id="${t.id}" data-p="1" data-k="p1-${t.id}" value="${esc(t.players[1].name)}" placeholder="Jogador 2">
+        <input class="txt" data-field="team-name" data-id="${t.id}" data-k="t-${t.id}" value="${esc(t.name)}" placeholder="Nome da dupla (opcional)">`
+      : `<input class="txt" data-field="team-name" data-id="${t.id}" data-k="t-${t.id}" value="${esc(t.name)}" placeholder="Nome do jogador">`}
+    </div>`).join('');
+  return `<section class="card">
+    <div class="steps"><span>1. Regras</span><span>›</span><b>2. Participantes e grupos</b></div>
+    <h2>${state.teams.length} ${d ? 'duplas' : 'jogadores'} · ${fmtText(curFmt()).title}</h2>
+    ${pairBox}
+    ${showList ? `${draw ? '<h3 class="subh">Duplas sorteadas</h3>' : ''}
+    <p class="muted small" style="margin:-4px 0 10px">${draw ? 'Se quiser, dê um nome para cada dupla (vazio vira "Jogador 1 & Jogador 2").' : d ? 'Cadastre os 2 jogadores de cada dupla. Se deixar o nome da dupla vazio, ela vira "Jogador 1 & Jogador 2".' : 'Digite o nome de cada jogador.'}${multi ? ' Escolha o grupo de cada um ou use o sorteio.' : ''}</p>
+    ${multi ? `<div class="gcount">${counts}<span class="spacer"></span><button class="btn ghost" data-act="draw">🎲 Sortear grupos</button></div>` : ''}
+    <div class="plist">${rows}</div>` : ''}
+    ${ui.err ? `<div class="err">${ui.err}</div>` : ''}
+    <div class="row" style="margin-top:14px">
+      <button class="btn ghost" data-act="step" data-v="1">← Regras</button>
+      <span class="spacer"></span>
+      <button class="btn primary" data-act="start">Começar torneio</button>
+    </div>
+  </section>`;
+}
+
+/* ---------- render: match card ---------- */
+function sideBlock(id, cls, win){
+  if(!id) return `<div class="side ${cls} tbd"><b>A definir</b></div>`;
+  return `<div class="side ${cls} ${win ? 'win' : ''}"><b title="${esc(displayName(id))}">${esc(displayName(id))}</b>${subNames(id) ? `<small>${esc(subNames(id))}</small>` : ''}</div>`;
+}
+function scoreInput(m, s, disabled){
+  const v = s === 'h' ? m.hg : m.ag;
+  return `<input class="score" inputmode="numeric" autocomplete="off" maxlength="2" data-field="score" data-mid="${m.id}" data-side="${s}" data-k="sc-${m.id}-${s}" value="${v ?? ''}" ${disabled ? 'disabled' : ''} aria-label="gols">`;
+}
+function stepRow(label, val, attrs, canAdd, locked, cls = ''){
+  return `<div class="step ${cls}"><span title="${esc(label)}">${esc(label)}</span><div class="stepper">
+    <button ${attrs} data-dir="-1" ${locked || val <= 0 ? 'disabled' : ''} aria-label="menos">−</button><b>${val}</b>
+    <button ${attrs} data-dir="1" ${locked || !canAdd ? 'disabled' : ''} aria-label="mais">+</button></div></div>`;
+}
+function matchCard(m, { label = '', locked = false } = {}){
+  const [h, a] = teamsOf(m);
+  const ok = !!(h && a), p = played(m);
+  const dis = locked || !ok;
+  const wh = p && m.hg > m.ag, wa = p && m.ag > m.hg;
+  let extra = '';
+  if(isDuplas() && ok){
+    const tot = (m.hg || 0) + (m.ag || 0), asg = assigned(m, 'h') + assigned(m, 'a');
+    const over = (Number.isInteger(m.hg) && assigned(m, 'h') > m.hg) || (Number.isInteger(m.ag) && assigned(m, 'a') > m.ag);
+    const tag = !p ? '' : over ? `<span class="tag bad">${asg}/${tot} · revisar</span>` : asg === tot ? `<span class="tag ok">${asg}/${tot}</span>` : `<span class="tag warn">${asg}/${tot}</span>`;
+    extra = `<div class="sct"><button data-act="toggle-sc" data-mid="${m.id}">⚽ Quem fez os gols ${tag} <span>${ui.open[m.id] ? '▲' : '▼'}</span></button></div>`;
+    if(ui.open[m.id]){
+      extra += `<div class="scp">${['h','a'].map(s => {
+        const own = team(sideTeam(m, s)), opp = team(sideTeam(m, other(s)));
+        const score = s === 'h' ? m.hg : m.ag, as = assigned(m, s);
+        const canAdd = Number.isInteger(score) && as < score;
+        const st = !Number.isInteger(score) ? '' : as > score ? 'bad' : as === score ? 'ok' : 'warn';
+        return `<div class="scs">
+          <div class="scs-h"><b>${esc(displayName(own.id))}</b><span class="tag ${st}">${as}/${score ?? '–'}</span></div>
+          ${own.players.map(pl => stepRow(pl.name || 'Jogador', m.goals[s][pl.id] || 0, `data-act="adj" data-kind="goals" data-mid="${m.id}" data-side="${s}" data-pid="${pl.id}"`, canAdd, locked)).join('')}
+          <div class="sub-h">Gol contra a favor</div>
+          ${opp.players.map(pl => stepRow(`${pl.name || 'Jogador'} (contra)`, m.og[s][pl.id] || 0, `data-act="adj" data-kind="og" data-mid="${m.id}" data-side="${s}" data-pid="${pl.id}"`, canAdd, locked, 'og')).join('')}
+        </div>`;
+      }).join('')}</div>
+      <div class="note">${p ? 'Gol contra soma no placar de quem foi beneficiado e vale −1 na artilharia de quem fez.' : 'Lance o placar primeiro para marcar os autores dos gols.'}</div>`;
+    }
+  }
+  return `<div class="match ${p ? 'done' : ''}">
+    ${label ? `<div class="mlabel">${label}</div>` : ''}
+    <div class="mrow">${sideBlock(h, 'h', wh)}${scoreInput(m, 'h', dis)}<span class="x">×</span>${scoreInput(m, 'a', dis)}${sideBlock(a, 'a', wa)}</div>
+    ${extra}
+  </div>`;
+}
+
+/* ---------- render: tabs ---------- */
+function renderRounds(){
+  const locked = !!state.ko;
+  const rounds = Math.max(0, ...groupMatches().map(m => m.round));
+  const gl = groupIds();
+  let html = locked ? `<div class="lockbar"><span>Fase de grupos encerrada e travada. Para corrigir um resultado, reabra na aba Mata-mata.</span><button class="btn ghost" data-act="tab" data-tab="mata">Ir ao mata-mata</button></div>` : '';
+  for(let r = 1; r <= rounds; r++){
+    const ms = groupMatches().filter(m => m.round === r);
+    const done = ms.filter(played).length;
+    html += `<section class="card round">
+      <div class="round-h"><h2>Rodada ${r}</h2><span class="pill ${done === ms.length ? 'acc' : ''}">${done}/${ms.length} jogos</span></div>
+      <div class="grid2 ${gl.length === 1 ? 'one' : ''}">${gl.map(g => {
+        const bye = state.byes.find(b => b.group === g && b.round === r);
+        return `<div><p class="glabel">${groupLabel(g)}</p><div class="matches">${ms.filter(m => m.group === g).map(m => matchCard(m, { locked })).join('')}</div>
+          ${bye ? `<div class="bye">Folga: <b>${esc(displayName(bye.team))}</b></div>` : ''}</div>`;
+      }).join('')}</div>
+    </section>`;
+  }
+  return html;
+}
+function standingsTable(g, { hl = [], compact = false } = {}){
+  const rows = standings(g), q = cfg().perGroup, rep = !!cfg().rep, best = cfg().best || 0;
+  const o = compact ? 'opt' : 'hide-sm';
+  const rowCls = i => rep ? (i === 0 ? 'q' : i < 3 ? 'rp' : '') : (i < q ? 'q' : best && i === q ? 'mb' : '');
+  const B = mainSize(curFmt());
+  const to = B === 2 ? 'a final' : B === 4 ? 'as semifinais' : 'as quartas de final';
+  const legend = rep
+    ? `<div class="legend"><i></i> Direto ${B === 2 ? 'na final' : B === 4 ? 'na semifinal' : 'nas quartas'} <i class="rp" style="margin-left:10px"></i> Repescagem</div>`
+    : best ? `<div class="legend"><i></i> Classificados para ${to} <i class="mb" style="margin-left:10px"></i> Briga por vaga de melhor ${q + 1}º</div>`
+    : `<div class="legend"><i></i> Classificados para ${to}</div>`;
+  return `<div class="card"><h2>${groupLabel(g)}</h2><div class="tscroll"><table class="tbl ${compact ? 'compact' : ''}">
+    <thead><tr><th class="pos">#</th><th class="l">${isDuplas() ? 'Dupla' : 'Jogador'}</th><th>Pts</th><th>J</th><th>V</th><th>E</th><th>D</th><th class="${o}">GP</th><th class="${o}">GC</th><th>SG</th></tr></thead>
+    <tbody>${rows.map((x, i) => `<tr class="${rowCls(i)} ${hl.includes(x.id) ? 'hl' : ''}">
+      <td class="pos"><span class="posb">${i + 1}</span></td>
+      <td class="l name">${esc(displayName(x.id))}${subNames(x.id) ? `<small>${esc(subNames(x.id))}</small>` : ''}</td>
+      <td class="pts">${x.pts}</td><td>${x.j}</td><td>${x.v}</td><td>${x.e}</td><td>${x.d}</td>
+      <td class="${o}">${x.gp}</td><td class="${o}">${x.gc}</td><td>${x.sg > 0 ? '+' : ''}${num(x.sg)}</td></tr>`).join('')}</tbody>
+  </table></div>${legend}</div>`;
+}
+// ranking dos (q+1)º colocados entre os grupos (formato de 3 grupos)
+function crossTable(){
+  const c = cfg(); if(!c.best) return '';
+  const pos = c.perGroup + 1, rows = crossRank(pos);
+  return `<div class="card"><h2>Ranking dos ${pos}º colocados</h2><div class="tscroll"><table class="tbl">
+    <thead><tr><th class="pos">#</th><th class="l">${isDuplas() ? 'Dupla' : 'Jogador'}</th><th>Grupo</th><th>Pts</th><th>V</th><th>SG</th><th>GP</th></tr></thead>
+    <tbody>${rows.map((x, i) => `<tr class="${i < c.best ? 'q' : ''}"><td class="pos"><span class="posb">${i + 1}</span></td>
+      <td class="l name">${esc(displayName(x.id))}</td><td>${team(x.id).group}</td><td class="pts">${x.pts}</td><td>${x.v}</td><td>${x.sg > 0 ? '+' : ''}${num(x.sg)}</td><td>${x.gp}</td></tr>`).join('')}</tbody>
+  </table></div><div class="legend"><i></i> ${c.best === 1 ? `O melhor ${pos}º também se classifica` : `Os ${c.best} melhores ${pos}º também se classificam`}</div></div>`;
+}
+function renderStandings(){
+  const gl = groupIds();
+  return `<div class="grid2 ${gl.length === 1 ? 'one' : ''}">${gl.map(g => standingsTable(g)).join('')}${crossTable()}</div>
+    <p class="muted small" style="margin-top:12px">Vitória 3 pts · Empate 1 · Derrota 0. Desempate: vitórias, saldo de gols, gols marcados e confronto direto.</p>`;
+}
+function renderGoals(){
+  const art = artilharia(), rk = ranks(art, x => x.total);
+  const d = isDuplas();
+  const artCard = `<div class="card"><h2>Artilharia</h2><div class="tscroll"><table class="tbl">
+    <thead><tr><th class="pos">#</th><th class="l">Jogador</th>${d ? '<th>Gols</th><th>Contra</th>' : ''}<th>Total</th></tr></thead>
+    <tbody>${art.map((x, i) => `<tr class="${rk[i] === 1 && x.total > 0 ? 'q' : ''} ${x.total === 0 && x.g === 0 ? 'zero' : ''}">
+      <td class="pos"><span class="posb">${rk[i]}</span></td>
+      <td class="l name">${esc(x.name)}${d ? `<small>${esc(x.team)}</small>` : ''}</td>
+      ${d ? `<td>${x.g}</td><td>${x.og ? '−' + x.og : '0'}</td>` : ''}
+      <td class="big">${num(x.total)}</td></tr>`).join('')}</tbody></table></div>
+    ${d && unassignedGoals() ? `<p class="muted small" style="margin:10px 0 0">${unassignedGoals()} gol(s) ainda sem autor marcado. Abra "Quem fez os gols" nos jogos para completar.</p>` : ''}
+    <p class="muted small" style="margin:8px 0 0">Conta fase de grupos e mata-mata. Gols da disputa de pênaltis não contam.${d ? ' Gol contra vale −1.' : ''}</p></div>`;
+  if(!d) return artCard;
+  const tg = teamGoals(), rt = ranks(tg, x => x.gp);
+  const teamCard = `<div class="card"><h2>Times com mais gols</h2><div class="tscroll"><table class="tbl">
+    <thead><tr><th class="pos">#</th><th class="l">Dupla</th><th>Jogos</th><th>Gols</th><th class="hide-sm">Sofridos</th><th>Média</th></tr></thead>
+    <tbody>${tg.map((x, i) => `<tr class="${rt[i] === 1 && x.gp > 0 ? 'q' : ''} ${x.gp === 0 ? 'zero' : ''}">
+      <td class="pos"><span class="posb">${rt[i]}</span></td>
+      <td class="l name">${esc(displayName(x.id))}${subNames(x.id) ? `<small>${esc(subNames(x.id))}</small>` : ''}</td>
+      <td>${x.j}</td><td class="big">${x.gp}</td><td class="hide-sm">${x.gc}</td><td>${x.j ? (x.gp / x.j).toFixed(1).replace('.', ',') : '–'}</td></tr>`).join('')}</tbody></table></div></div>`;
+  return `<div class="grid2" style="align-items:start">${artCard}${teamCard}</div>`;
+}
+function tieCard(id){
+  const t = state.ko.ties[id]; if(!t) return '';
+  const r = tieResult(id);
+  const two = t.legs.length === 2;
+  const legsHtml = r.legs.map((m, i) => matchCard(m, { label: two ? (i === 0 ? 'Jogo de ida' : 'Jogo de volta') : '' })).join('');
+  const waiting = !r.ready ? `<div class="note">Aguardando os confrontos anteriores.</div>` : '';
+  return `<div class="tie ${id === 'F' ? 'final' : ''}"><div class="tie-h"><h3>${t.label}</h3>${two ? '<span class="pill">Ida e volta</span>' : ''}</div>
+    <div class="matches">${legsHtml}</div>${tieFooter(id)}${waiting}</div>`;
+}
+function tieFooter(id){
+  const t = state.ko.ties[id], r = tieResult(id), two = t.legs.length === 2;
+  let foot = '';
+  if(r.ready && two && r.legs.some(played)) foot += `<div class="agg">Agregado: <b>${esc(displayName(r.a))} ${r.ga} × ${r.gb} ${esc(displayName(r.b))}</b></div>`;
+  if(r.needPens){
+    const pen = (s) => `<input class="score pen" inputmode="numeric" autocomplete="off" maxlength="2" data-field="pen" data-tie="${id}" data-side="${s}" data-k="pen-${id}-${s}" value="${t.pen[s] ?? ''}" aria-label="pênaltis">`;
+    foot += `<div class="pens"><div class="ph">Empate · Pênaltis</div><div class="mrow">${sideBlock(r.a, 'h', r.winner === r.a)}${pen('a')}<span class="x">×</span>${pen('b')}${sideBlock(r.b, 'a', r.winner === r.b)}</div>
+      ${Number.isInteger(t.pen.a) && t.pen.a === t.pen.b ? '<div class="note">Pênaltis não podem terminar empatados.</div>' : ''}</div>`;
+  }
+  if(r.winner){
+    const nm = esc(displayName(r.winner)), pens = r.byPens ? ' nos pênaltis' : '';
+    foot += t.round === 'F' ? `<div class="res gold">🏆 ${nm} é campeão${pens}!</div>`
+          : t.round === 'T3' ? `<div class="res">🥉 ${nm} fica em 3º lugar${pens}</div>`
+          : `<div class="res">✔ ${nm} vai para ${nextStage(id)}${pens}</div>`;
+  }
+  return foot;
+}
+function nextStage(id){
+  const nt = Object.values(state.ko.ties).find(t => t.src.some(s => s.w === id));
+  return !nt ? 'a próxima fase' : nt.round === 'F' ? 'a final' : nt.round === 'SF' ? 'a semifinal' : 'as quartas';
+}
+function renderKO(){
+  if(!state.ko){
+    const left = groupsLeft(), c = cfg();
+    const anyPlayed = groupMatches().some(played);
+    const plan = koPlan(c.groups, c.perGroup, !!c.rep, c.best || 0), live = liveSeeds(c);
+    const first = plan.ties.filter(t => t.src.every(s => s.seed));
+    const nm = seed => !anyPlayed || !live[seed] ? seedLabel(seed) : esc(displayName(live[seed]));
+    let pv = `<div class="preview">${first.map(t => `<div class="pv"><span>${nm(t.src[0].seed)}</span><span class="vs">×</span><span class="r">${nm(t.src[1].seed)}</span></div>`).join('')}</div>`;
+    if(c.best) pv += `<p class="muted small" style="margin:10px 0 0">Quando o mata-mata começar, os cruzamentos podem ser ajustados para que times do mesmo grupo não se enfrentem logo de cara.</p>`;
+    if(c.rep) pv += `<p class="muted small" style="margin:10px 0 0">Direto ${plan.B === 2 ? 'na final' : plan.B === 4 ? 'na semifinal' : 'nas quartas'}: ${groupIds().map(g => `<b style="color:var(--text)">${nm(g + '1')}</b>`).join(', ')}</p>`;
+    const title = c.rep ? 'Repescagem' : plan.B === 8 ? 'Quartas de final' : plan.B === 4 ? 'Semifinais' : 'Final';
+    return `<section class="card"><h2>Mata-mata</h2>
+      ${left ? `<p class="muted">Libera quando a fase de grupos terminar. Faltam <b style="color:var(--text)">${left}</b> jogo(s).</p>
+        <p class="glabel" style="margin-top:14px">${title}${anyPlayed ? ' se a fase terminasse agora' : ''}</p>${pv}`
+      : `<p class="muted">Fase de grupos concluída! Confira os confrontos e inicie o mata-mata. Depois disso a fase de grupos fica travada.</p>${pv}
+        <div class="row end" style="margin-top:14px"><button class="btn primary" data-act="start-ko">Iniciar mata-mata →</button></div>`}
+    </section>`;
+  }
+  const f = tieResult('F');
+  let champ = '';
+  if(f.winner){
+    const t3 = state.ko.ties.T3 ? tieResult('T3') : null;
+    champ = `<div class="champ"><div class="trophy">🏆</div><div><div class="lbl">Campeão</div><div class="nm">${esc(displayName(f.winner))}</div>
+      <div class="podium"><span>🥈 Vice: <b>${esc(displayName(f.loser))}</b></span>${t3 && t3.winner ? `<span>🥉 3º: <b>${esc(displayName(t3.winner))}</b></span>` : ''}</div></div></div>`;
+  }
+  const secs = [['R','Repescagem'],['QF','Quartas de final'],['SF','Semifinais'],['FT', state.ko.ties.T3 ? 'Final e 3º lugar' : 'Final']];
+  const order = state.ko.order;
+  const body = secs.map(([k, l]) => {
+    const ids = order.filter(id => k === 'FT' ? ['F','T3'].includes(state.ko.ties[id].round) : state.ko.ties[id].round === k);
+    if(!ids.length) return '';
+    return `<p class="kosec">${l}</p><div class="kogrid">${ids.map(tieCard).join('')}</div>`;
+  }).join('');
+  return `${champ}<section class="card bcard" style="margin-bottom:14px">${renderBracket(null)}</section>
+    ${body}
+    <div class="row" style="margin-top:6px"><button class="btn danger" data-act="reopen">Reabrir fase de grupos (apaga o mata-mata)</button></div>`;
+}
+function renderTorneio(){
+  const c = cfg(), d = isDuplas(), multi = c.groups > 1;
+  const names = state.teams.map(t => `<div class="prow ${d ? 'duo' : ''} nog">
+      <span class="n">${multi ? t.group : '·'}</span>
+      ${d ? `<input class="txt" data-field="team-name" data-id="${t.id}" data-k="t-${t.id}" value="${esc(t.name)}" placeholder="Nome da dupla">
+        <input class="txt" data-field="player-name" data-id="${t.id}" data-p="0" data-k="p0-${t.id}" value="${esc(t.players[0].name)}" placeholder="Jogador 1">
+        <input class="txt" data-field="player-name" data-id="${t.id}" data-p="1" data-k="p1-${t.id}" value="${esc(t.players[1].name)}" placeholder="Jogador 2">`
+      : `<input class="txt" data-field="team-name" data-id="${t.id}" data-k="t-${t.id}" value="${esc(t.name)}" placeholder="Nome">`}
+    </div>`).join('');
+  const B = mainSize(curFmt()), ft = fmtText(curFmt());
+  return `<div class="grid2" style="align-items:start">
+    <section class="card"><h2>Regras</h2><dl class="kv">
+      <dt>Nome</dt><dd><input class="txt" data-field="tname" data-k="tname" value="${esc(c.name)}"></dd>
+      <dt>Jogadores</dt><dd>${c.players} · ${d ? `Duplas (${c.players / 2} duplas)` : 'Solo'}</dd>
+      <dt>Formato</dt><dd>${ft.title} · ${ft.cls}</dd>
+      <dt>Pontuação</dt><dd>V 3 · E 1 · D 0</dd>
+      ${stagesOf(curFmt()).map(s => `<dt>${STAGE_NAME[s]}</dt><dd>${legsOf(s) === 2 ? 'Ida e volta' : 'Jogo único'}</dd>`).join('')}
+      ${B > 2 ? `<dt>3º lugar</dt><dd>${c.thirdPlace ? 'Sim' : 'Não'}</dd>` : ''}
+    </dl>
+    </section>
+    <section class="card"><h2>Backup</h2>
+      <p class="muted small" style="margin-top:-4px">Os dados ficam salvos neste navegador. Exporte um arquivo para guardar ou levar para outro computador.</p>
+      <div class="row"><button class="btn" data-act="export">⬇ Exportar</button><button class="btn" data-act="import">⬆ Importar como novo</button></div>
+      <h3 style="margin-top:20px;color:var(--red)">Zona de perigo</h3>
+      <p class="muted small">Exclui este torneio da lista. Os outros torneios salvos não são afetados.</p>
+      <button class="btn danger" data-act="reset">Excluir torneio</button>
+    </section>
+  </div>
+  <section class="card" style="margin-top:14px"><h2>Corrigir nomes</h2><div class="plist">${names}</div>
+    <p class="muted small" style="margin:10px 0 0">As alterações aparecem nas outras abas.</p></section>`;
+}
+
+/* ---------- painel ---------- */
+function painelSeq(){
+  const seq = groupMatches().slice().sort((a, b) => (a.round - b.round) || a.group.localeCompare(b.group))
+    .map(m => ({ m, sec:`Rodada ${m.round}`, sub:groupLabel(m.group), group:m.group, round:m.round }));
+  if(state.ko) state.ko.order.forEach(id => {
+    const t = state.ko.ties[id];
+    t.legs.forEach((mid, i) => seq.push({ m:getMatch(mid), sec: t.round === 'R' ? 'Repescagem' : 'Mata-mata', sub: t.label + (t.legs.length === 2 ? (i ? ' · Volta' : ' · Ida') : ''), tie:id, last: i === t.legs.length - 1 }));
+  });
+  return seq;
+}
+function painelCur(seq){
+  if(ui.cur == null){ const k = seq.findIndex(x => !played(x.m) && teamsOf(x.m).every(Boolean)); ui.cur = k < 0 ? seq.length - 1 : k; }
+  ui.cur = Math.max(0, Math.min(seq.length - 1, ui.cur));
+  return seq[ui.cur];
+}
+function painelTables(){
+  const seq = painelSeq(), it = seq[ui.cur ?? 0];
+  const hl = it && it.m ? teamsOf(it.m) : [];
+  return groupIds().map(g => standingsTable(g, { hl, compact:true })).join('') + crossTable();
+}
+function painelDots(){
+  const seq = painelSeq(), it = seq[ui.cur];
+  return seq.map((x, i) => x.sec !== it.sec ? '' :
+    `<button class="dot ${played(x.m) ? 'done' : ''} ${i === ui.cur ? 'cur' : ''}" data-act="pgo" data-i="${i}" title="${esc(x.sub)}" aria-label="Jogo ${i + 1}"></button>`).join('');
+}
+function painelTop(){
+  const seq = painelSeq(), it = seq[ui.cur ?? 0];
+  if(state.ko && it && it.m.stage === 'K') return `<section class="card bcard">${renderBracket(it.tie)}</section>`;
+  return `<div class="pgrid ${cfg().groups === 1 ? 'one' : ''}">${painelTables()}</div>`;
+}
+function renderPainel(){
+  const seq = painelSeq(), it = painelCur(seq);
+  const secs = [...new Set(seq.map(x => x.sec))];
+  const chips = secs.map(s => { const xs = seq.filter(x => x.sec === s), d = xs.filter(x => played(x.m)).length;
+    return `<button class="chip ${it.sec === s ? 'on' : ''}" data-act="psec" data-sec="${esc(s)}">${s} <span>${d}/${xs.length}</span></button>`; }).join('');
+  const inSec = seq.filter(x => x.sec === it.sec), pos = inSec.indexOf(it) + 1;
+  const locked = it.m.stage === 'G' && !!state.ko;
+  let extra = '';
+  if(it.m.stage === 'G'){
+    const bye = state.byes.find(b => b.group === it.group && b.round === it.round);
+    if(bye) extra += `<div class="bye">Folga nesta rodada${cfg().groups > 1 ? ` no Grupo ${it.group}` : ''}: <b>${esc(displayName(bye.team))}</b></div>`;
+    if(locked) extra += `<div class="note">Fase de grupos travada. Para corrigir, reabra na aba Mata-mata.</div>`;
+  } else {
+    if(!teamsOf(it.m).every(Boolean)) extra += `<div class="note">Aguardando o resultado dos confrontos anteriores.</div>`;
+    if(it.last) extra += tieFooter(it.tie);
+  }
+  const next = seq.findIndex((x, i) => i > ui.cur && !played(x.m) && teamsOf(x.m).every(Boolean));
+  const cta = !state.ko && !groupsLeft()
+    ? `<div class="pcta"><span>Fase de grupos concluída!</span><button class="btn primary" data-act="start-ko">Iniciar mata-mata →</button></div>` : '';
+  const f = state.ko && tieResult('F');
+  const champ = f && f.winner ? `<div class="pcta gold"><span>🏆 Campeão: <b>${esc(displayName(f.winner))}</b></span></div>` : '';
+  return `<div id="ptop">${painelTop()}</div>
+    <section class="card pnav">
+      <div class="chips">${chips}</div>
+      <div class="navrow">
+        <button class="navbtn" data-act="pstep" data-dir="-1" ${ui.cur <= 0 ? 'disabled' : ''} aria-label="Jogo anterior">‹</button>
+        <div class="ctx"><b>${it.sec}</b><span>${esc(it.sub)} · Jogo ${pos} de ${inSec.length}</span></div>
+        <button class="navbtn" data-act="pstep" data-dir="1" ${ui.cur >= seq.length - 1 ? 'disabled' : ''} aria-label="Próximo jogo">›</button>
+      </div>
+      <div class="match-big">${matchCard(it.m, { locked })}</div>
+      ${extra}
+      <div class="dots" id="pdots">${painelDots()}</div>
+      <div class="row" style="justify-content:center;margin-top:12px">
+        ${next >= 0 ? `<button class="btn ghost" data-act="pgo" data-i="${next}">Próximo jogo sem placar →</button>` : ''}
+      </div>      ${cta}${champ}
+    </section>
+    <p class="muted small" style="text-align:center;margin-top:10px">Dica: use as setas ← → do teclado para passar os jogos.</p>`;
+}
+function refreshPainelLive(){
+  const t = document.getElementById('ptop'); if(t) t.innerHTML = painelTop();
+  const d = document.getElementById('pdots'); if(d) d.innerHTML = painelDots();
+}
+
+/* ---------- chaveamento ---------- */
+const TROPHY = `<svg class="trophy-svg" viewBox="0 0 120 150" aria-hidden="true"><defs>
+  <linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#a8780f"/><stop offset=".45" stop-color="#ffe9a0"/><stop offset=".6" stop-color="#ffd24d"/><stop offset="1" stop-color="#b98413"/></linearGradient></defs>
+  <path d="M33 22H15c0 20 9 31 23 33" stroke="url(#tg)" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M87 22h18c0 20-9 31-23 33" stroke="url(#tg)" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M30 10h60v32c0 24-13 40-30 40S30 66 30 42z" fill="url(#tg)"/>
+  <path d="M60 26l4.4 9 9.9 1.4-7.2 7 1.7 9.8-8.8-4.6-8.8 4.6 1.7-9.8-7.2-7 9.9-1.4z" fill="#fff6d0" opacity=".85"/>
+  <rect x="52" y="81" width="16" height="20" fill="url(#tg)"/>
+  <path d="M40 101h40l7 15H33z" fill="url(#tg)"/>
+  <rect x="27" y="116" width="66" height="20" rx="4" fill="#2a1f08" stroke="url(#tg)" stroke-width="2.5"/>
+</svg>`;
+function renderBracket(curTie){
+  const ko = state.ko, ties = ko.ties, B = ko.size;
+  const seq = painelSeq();
+  const idxOf = id => { const xs = seq.map((x, i) => [x, i]).filter(([x]) => x.tie === id); const p = xs.find(([x]) => !played(x.m)); return (p || xs[0])[1]; };
+  const info = id => {
+    const r = tieResult(id), t = ties[id];
+    const any = r.ready && r.legs.some(played);
+    const pens = r.needPens && Number.isInteger(t.pen.a) && Number.isInteger(t.pen.b) ? t.pen : null;
+    return { r, any, pens, i: idxOf(id) };
+  };
+  const slot = (tie, k, side) => {
+    const { r, any, pens, i } = info(tie);
+    const id = k === 'a' ? r.a : r.b;
+    const src = ties[tie].src[k === 'a' ? 0 : 1];
+    const xs = src.seed && src.seed[0] === 'X' && team(ko.seeds[src.seed]);   // melhor (q+1)º: mostra o grupo de onde veio
+    const seed = xs ? `${cfg().perGroup + 1}º do ${xs.group}` : src.seed ? seedLabel(src.seed, true)
+               : src.w && ties[src.w] && ties[src.w].round === 'R' ? 'Repesc.' : '';
+    const score = any ? (k === 'a' ? r.ga : r.gb) : null;
+    const win = !!(r.winner && r.winner === id), lose = !!(r.winner && id && r.winner !== id);
+    return `<button class="bslot ${side} ${win ? 'win' : ''} ${lose ? 'lose' : ''} ${!id ? 'tbd' : ''} ${curTie === tie ? 'cur' : ''}" data-act="pgo" data-i="${i}" title="${esc(ties[tie].label)}">
+      <span class="bn">${seed ? `<small>${seed}</small>` : ''}<b>${id ? esc(displayName(id)) : 'A definir'}</b></span>
+      <span class="bs">${score ?? '–'}${pens ? `<i>(${pens[k]})</i>` : ''}</span></button>`;
+  };
+  // metade esquerda: colunas da rodada mais externa até a semifinal; direita é o espelho
+  // null = o 1º colocado entra direto naquela posição (sem jogo antes)
+  const rep = !!ties.R1;
+  const halves = rep
+    ? (B === 8 ? { L:[[null,'R3',null,'R2'],['QF1','QF2'],['SF1']], R:[[null,'R4',null,'R1'],['QF3','QF4'],['SF2']] }
+     : B === 4 ? { L:[[null,'R2'],['SF1']], R:[[null,'R1'],['SF2']] }
+     : { L:[], R:[['R1']] })
+    : (B === 8 ? { L:[['QF1','QF2'],['SF1']], R:[['QF3','QF4'],['SF2']] }
+     : B === 4 ? { L:[['SF1']], R:[['SF2']] } : { L:[], R:[] });
+  const outer = Math.max(0, ...[...halves.L, ...halves.R].map(c => c.length * 2));
+  const H = Math.max(230, outer * (outer >= 8 ? 60 : 76));
+  const gap = () => `<div style="height:var(--slot)"></div>`;
+  const col = (ids, side) => `<div class="bcol">${ids.map(id => id ? slot(id, 'a', side) + slot(id, 'b', side) : gap() + gap()).join('')}</div>`;
+  const conns = (ids, side) => `<div class="bcol">${ids.map(id => id
+    ? `<div class="conn ${side} ${tieResult(id).winner ? 'done' : ''}" style="height:${H / (ids.length * 2)}px"></div>`
+    : `<div style="height:${H / (ids.length * 2)}px"></div>`).join('')}</div>`;
+  const roundOf = ids => ties[ids.find(Boolean)].round;
+  const roundName = ids => { const r = roundOf(ids); return r === 'R' ? 'Repescagem' : r === 'QF' ? 'Quartas' : 'Semifinal'; };
+  const legsTxt = n => n === 2 ? ' · ida e volta' : '';
+
+  const f = tieResult('F'), fi = info('F');
+  const frow = (id, k) => {
+    const score = fi.any ? (k === 'a' ? f.ga : f.gb) : null;
+    const cls = !id ? 'tbd' : f.winner ? (f.winner === id ? 'w' : 'l') : '';
+    return `<div class="frow ${cls}"><span>${id ? esc(displayName(id)) : 'A definir'}</span><b>${score ?? '–'}${fi.pens ? `<i>(${fi.pens[k]})</i>` : ''}</b></div>`;
+  };
+  let third = '';
+  if(ties.T3){
+    const { r, any, pens, i } = info('T3');
+    const row = (id, k) => `<div class="trow ${r.winner && r.winner === id ? 'w' : ''}"><span>${id ? esc(displayName(id)) : 'A definir'}</span><b>${any ? (k === 'a' ? r.ga : r.gb) : '–'}${pens ? ` (${pens[k]})` : ''}</b></div>`;
+    third = `<button class="third ${curTie === 'T3' ? 'cur' : ''}" data-act="pgo" data-i="${i}"><small>Disputa de 3º lugar</small>${row(r.a, 'a')}${row(r.b, 'b')}</button>`;
+  }
+  const center = `<div class="center">
+    <div class="ctop">${TROPHY}<div class="flabel">FINAL</div></div>
+    <button class="fbox ${curTie === 'F' ? 'cur' : ''}" data-act="pgo" data-i="${fi.i}">${frow(f.a, 'a')}${frow(f.b, 'b')}</button>
+    <div class="cbot"><div class="champbox ${f.winner ? 'on' : ''}"><small>Campeão</small><b>${f.winner ? esc(displayName(f.winner)) : '?'}</b></div>${third}</div>
+  </div>`;
+
+  const cols = [], heads = [], tpl = [];
+  halves.L.forEach(ids => {
+    heads.push(`<div class="bh">${roundName(ids)}${legsTxt(legsOf(roundOf(ids)))}</div>`, '<div></div>');
+    cols.push(col(ids, 'l'), conns(ids, 'l')); tpl.push('minmax(108px,1fr)', '16px');
+  });
+  heads.push(`<div class="bh c">${cfg().finalLegs === 2 ? 'Final · ida e volta' : ''}</div>`);
+  cols.push(center); tpl.push(B === 2 ? 'minmax(220px,320px)' : 'minmax(150px,1.05fr)');
+  halves.R.slice().reverse().forEach(ids => {
+    heads.push('<div></div>', `<div class="bh r">${roundName(ids)}${legsTxt(legsOf(roundOf(ids)))}</div>`);
+    cols.push(conns(ids, 'r'), col(ids, 'r')); tpl.push('16px', 'minmax(108px,1fr)');
+  });
+  const nCols = halves.L.length + halves.R.length;
+  const minW = nCols >= 6 ? 860 : nCols >= 4 ? 640 : nCols >= 2 ? 520 : 0;
+  const one = B === 2 && !halves.R.length;
+  return `<div class="bhead"><h2>Chaveamento</h2><span class="muted small">Clique num confronto para lançar o placar</span></div>
+  <div class="bwrap"><div class="bk" style="--H:${H}px;${outer >= 8 ? '--slot:46px;' : ''}grid-template-columns:${tpl.join(' ')};min-width:${minW}px;${one || B === 2 ? 'justify-content:center' : ''}">
+    ${heads.join('')}${cols.join('')}
+  </div></div>`;
+}
+
+/* ---------- meus torneios ---------- */
+function fmtDate(ts){ try { return new Date(ts).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit' }); } catch(e){ return ''; } }
+function renderHome(){
+  const items = lib.items.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  const cards = items.map(t => withState(t, () => {
+    const c = cfg(), champ = finished() ? displayName(tieResult('F').winner) : '';
+    const status = state.phase === 'setup' ? 'Em configuração' : progressText();
+    return `<div class="tcard ${champ ? 'done' : ''}">
+      <div class="tcard-h"><h3>${esc(c.name || 'Torneio')}</h3><span class="pill ${champ ? '' : 'acc'}">${status}</span></div>
+      <div class="row small" style="gap:6px">
+        <span class="pill">${isDuplas() ? 'Duplas' : 'Solo'} · ${c.players} jogadores</span>
+        <span class="pill">${fmtText(curFmt()).title}</span>
+      </div>
+      ${champ ? `<div class="tchamp">🏆 Campeão: <b>${esc(champ)}</b></div>` : ''}
+      <div class="muted small">Última alteração: ${fmtDate(t.updatedAt)}</div>
+      <div class="row" style="margin-top:4px">
+        <button class="btn primary" data-act="open" data-id="${t.id}">${champ ? 'Ver' : 'Continuar'} →</button>
+        <span class="spacer"></span>
+        <button class="btn danger" data-act="del" data-id="${t.id}">Excluir</button>
+      </div>
+    </div>`;
+  })).join('');
+  return `<section class="card">
+    <div class="row" style="margin-bottom:14px"><h2 style="margin:0">Torneios salvos</h2><span class="spacer"></span>
+      <button class="btn" data-act="import">⬆ Importar arquivo</button>
+      <button class="btn primary" data-act="new">+ Novo torneio</button></div>
+    ${items.length ? `<div class="tgrid">${cards}</div>`
+      : `<div class="empty">Você ainda não tem torneios salvos.<br>Clique em <b>+ Novo torneio</b> para começar.</div>`}
+    <p class="muted small" style="margin:14px 0 0">Tudo fica salvo automaticamente neste navegador. Você pode sair de um torneio a qualquer momento pelo botão <b>☰ Meus torneios</b> e continuar depois de onde parou.</p>
+  </section>`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  const ae = document.activeElement, key = ae && ae.dataset ? ae.dataset.k : null;
+  let sel = null; if(key){ try { sel = [ae.selectionStart, ae.selectionEnd]; } catch(e){} }
+  renderTop();
+  if(!state) app.innerHTML = renderHome();
+  else if(state.phase === 'setup') app.innerHTML = renderSetup();
+  else app.innerHTML = ({ painel:renderPainel, rodadas:renderRounds, classificacao:renderStandings, gols:renderGoals, mata:renderKO, torneio:renderTorneio }[ui.tab] || renderPainel)();
+  if(key){
+    const el = document.querySelector(`[data-k="${CSS.escape(key)}"]`);
+    if(el && !el.disabled){ el.focus({ preventScroll:true }); if(sel && sel[0] != null) try { el.setSelectionRange(sel[0], sel[1]); } catch(e){} }
+  }
+}
+let pending = false;
+function scheduleRender(){ if(pending) return; pending = true; setTimeout(() => { pending = false; render(); }, 0); }
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const d = b.dataset;
+  // ações da lista de torneios
+  const resetUi = () => { ui.tab = 'painel'; ui.open = {}; ui.cur = null; ui.err = ''; };
+  switch(d.act){
+    case 'home': save(); state = null; resetUi(); save(); render(); window.scrollTo({ top:0 }); return;
+    case 'new': state = newState(); resetUi(); save(); render(); window.scrollTo({ top:0 }); return;
+    case 'open': state = lib.items.find(t => t.id === d.id) || null; resetUi(); save(); render(); window.scrollTo({ top:0 }); return;
+    case 'del': {
+      const t = lib.items.find(x => x.id === d.id); if(!t) return;
+      if(!confirm(`Excluir o torneio "${t.config.name || 'Torneio'}"? Isso não pode ser desfeito (a menos que você tenha exportado um backup).`)) return;
+      lib.items = lib.items.filter(x => x.id !== d.id);
+      if(state && state.id === d.id) state = null;
+      save(); render(); return;
+    }
+    case 'import': document.getElementById('importFile').click(); return;
+  }
+  if(!state) return;
+  switch(d.act){
+    case 'cfg': {
+      let v = d.v;
+      if(['players','rLegs','qfLegs','sfLegs','finalLegs','consoles'].includes(d.key)) v = +v;
+      if(d.key === 'thirdPlace') v = v === '1';
+      cfg()[d.key] = v;
+      if(d.key === 'mode' && v === 'duplas' && cfg().players % 2) cfg().players = Math.min(16, cfg().players + 1);   // duplas precisa de número par
+      if(d.key === 'players' || d.key === 'mode') fixFormat(true);   // volta ao formato preferido (com quartas, se houver)
+      break;
+    }
+    case 'fmt': setFmt({ G:+d.g, S:+d.s, q:+d.q, best:+d.b || 0, rep:d.r === '1' }); break;
+    case 'step': state.step = +d.v; ui.err = ''; if(state.step === 2) ensureTeams(); break;
+    case 'setgroup': team(d.id).group = d.v; ui.err = ''; break;
+    case 'draw': { const r = drawGroups(); ui.err = ''; setTimeout(() => showGroups(r)); break; }
+    case 'draw-pairs': { const r = drawPairs(); if(r) setTimeout(() => showPairs(r)); break; }
+    case 'start': startTournament(); break;
+    case 'tab': ui.tab = d.tab; save(); render(); window.scrollTo({ top:0 }); return;
+    case 'toggle-sc': ui.open[d.mid] = !ui.open[d.mid]; break;
+    case 'adj': { const m = getMatch(d.mid); if(m) adjust(m, d.kind, d.side, d.pid, +d.dir); break; }
+    case 'pstep': ui.cur = (ui.cur || 0) + (+d.dir); break;
+    case 'pgo': ui.cur = +d.i; if(ui.tab !== 'painel'){ ui.tab = 'painel'; save(); render(); window.scrollTo({ top:0 }); return; } break;
+    case 'psec': ui.cur = painelSeq().findIndex(x => x.sec === d.sec); break;
+    case 'start-ko': startKO(); break;
+    case 'reopen':
+      if(!confirm('Reabrir a fase de grupos apaga todos os jogos do mata-mata. Continuar?')) return;
+      state.matches = state.matches.filter(m => m.stage !== 'K'); state.ko = null; state.phase = 'groups'; ui.cur = null; break;
+    case 'export': exportJSON(); return;
+    case 'reset':
+      if(!confirm('Excluir este torneio? Isso não pode ser desfeito (a menos que você tenha exportado um backup).')) return;
+      lib.items = lib.items.filter(x => x.id !== state.id); state = null; resetUi(); save(); render(); return;
+    default: return;
+  }
+  save(); render();
+});
+document.addEventListener('input', e => {
+  const el = e.target, f = el.dataset && el.dataset.field; if(!f || !state) return;
+  if(f === 'tname'){ cfg().name = el.value; document.querySelectorAll('[data-live="tname"]').forEach(n => n.textContent = el.value || 'Torneio FIFA'); }
+  else if(f === 'team-name'){ team(el.dataset.id).name = el.value; }
+  else if(f === 'player-name'){ team(el.dataset.id).players[+el.dataset.p].name = el.value; }
+  else if(f === 'pot'){ ensurePots(); state.pots[el.dataset.pot][+el.dataset.i] = el.value; }
+  else if(f === 'minutes'){
+    const v = el.value.replace(/\D/g, '').slice(0, 2); if(v !== el.value) el.value = v;
+    if(+v > 0){ cfg().minutes = +v; save(); scheduleRender(); }
+    return;
+  }
+  else if(f === 'score' || f === 'pen'){
+    const v = el.value.replace(/\D/g, '').slice(0, 2); if(v !== el.value) el.value = v;
+    const n = v === '' ? null : +v;
+    if(f === 'score'){ const m = getMatch(el.dataset.mid); m[el.dataset.side === 'h' ? 'hg' : 'ag'] = n; }
+    else state.ko.ties[el.dataset.tie].pen[el.dataset.side] = n;
+    if(ui.tab === 'painel' && state.phase !== 'setup') refreshPainelLive();
+  }
+  save();
+});
+document.addEventListener('change', e => {
+  const f = e.target.dataset && e.target.dataset.field;
+  if(!state) return;
+  if(f === 'minutes'){ if(!e.target.value) e.target.value = cfg().minutes; return; }
+  // terminou o último jogo da fase de grupos: monta o mata-mata sozinho
+  if(f === 'score' && state.phase === 'groups' && !state.ko && groupMatches().length && !groupsLeft()){ startKO(true); save(); }
+  if(f === 'score' || f === 'pen' || (f && state.phase !== 'setup')) scheduleRender();
+});
+document.addEventListener('focusin', e => { if(e.target.classList && (e.target.classList.contains('score') || e.target.classList.contains('num'))) setTimeout(() => { try { e.target.select(); } catch(_){} }, 0); });
+document.addEventListener('keydown', e => {
+  if((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && state && ui.tab === 'painel' && state.phase !== 'setup'
+     && !(e.target.matches && e.target.matches('input, select, textarea'))){
+    const b = document.querySelector(`[data-act="pstep"][data-dir="${e.key === 'ArrowLeft' ? -1 : 1}"]`);
+    if(b && !b.disabled){ e.preventDefault(); b.click(); }
+    return;
+  }
+  if(e.key !== 'Enter' || !e.target.classList || !e.target.classList.contains('score')) return;
+  e.preventDefault();
+  const all = [...document.querySelectorAll('.score:not(:disabled)')];
+  const next = all[all.indexOf(e.target) + 1];
+  if(next) next.focus(); else e.target.blur();
+});
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (cfg().name || 'torneio').replace(/[^\w\-]+/g, '_') + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+document.getElementById('importFile').addEventListener('change', e => {
+  const file = e.target.files[0]; if(!file) return;
+  file.text().then(txt => {
+    const data = migrate(JSON.parse(txt));
+    if(!data || !Array.isArray(data.matches)) throw new Error('formato');
+    // entra como um torneio novo na lista, sem apagar nenhum outro
+    data.id = uid(); data.createdAt = Date.now();
+    state = data; ui.open = {}; ui.tab = 'painel'; ui.cur = null; ui.err = ''; save(); render();
+  }).catch(() => alert('Arquivo inválido.')).finally(() => { e.target.value = ''; });
+});
+
+render();
+</script>
+</body>
+</html>
