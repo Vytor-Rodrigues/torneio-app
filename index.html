@@ -277,6 +277,60 @@ h3{font-family:var(--head);font-weight:700;text-transform:uppercase;letter-spaci
 .tbl tr.hl td{background:rgba(63,210,255,.09)}
 .tbl tr.hl td.name{color:var(--cyan)}
 .pnav{margin-top:14px}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px;align-items:start}
+.pmain{min-width:0}
+.pnext{justify-content:center;margin-top:12px}
+.ptip{text-align:center;margin-top:10px}
+.pside{padding:14px}
+.pside h2{font-size:20px;margin-bottom:8px}
+.scl{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.scl li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border-radius:9px;background:var(--bg2);border:1px solid var(--line)}
+.scl li.top{border-color:rgba(255,207,74,.5);background:linear-gradient(90deg,rgba(255,207,74,.13),var(--bg2))}
+.scl .sp{font-weight:700;color:var(--muted);text-align:center;font-size:13px}
+.scl li.top .sp{color:var(--gold)}
+.scl .sn{min-width:0}
+.scl .sn b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scl .sn small{display:block;color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scl .sg{font-family:var(--head);font-weight:800;font-size:22px;color:var(--accent);min-width:22px;text-align:right}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
+.pstats b{display:block;font-family:var(--head);font-size:22px;line-height:1}
+.pstats span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+@media (max-width:899px){ .pl{grid-template-columns:1fr} }
+/* painel ajustado à tela (computador): nada de rolar a página */
+body.fit{overflow:hidden}
+body.fit .wrap{max-width:1560px;height:100vh;height:100dvh;display:flex;flex-direction:column}
+body.fit .top{padding:12px 0 0;flex:none}
+body.fit .tabs{margin:10px 0 0}
+body.fit main{flex:1;min-height:0;padding:10px 0 12px}
+body.fit .pl{height:100%;align-items:stretch}
+body.fit .pmain{display:flex;flex-direction:column;gap:12px;min-height:0}
+body.fit .ptop{flex:1 1 0;min-height:40%;overflow:hidden}
+body.fit .pfit{transform-origin:top left}
+body.fit .pnav{margin-top:0;flex:0 1 auto;min-height:0;overflow:auto;padding:12px 16px}
+body.fit .pside{min-height:0;overflow:hidden}
+body.fit .ptip{display:none}
+body.fit .pgrid.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.fit .pgrid.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.fit .pgrid.n3 .opt,body.fit .pgrid.n4 .opt{display:none}
+body.fit .bwrap{overflow:visible}
+body.fit .chips{margin-bottom:8px}
+body.fit .navrow{grid-template-columns:44px 1fr 44px;margin-bottom:8px}
+body.fit .navbtn{width:44px;height:44px;font-size:26px;border-radius:12px}
+body.fit .ctx b{font-size:22px}
+body.fit .match-big .match{padding:12px}
+body.fit .pfoot{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;margin-top:10px}
+body.fit .pfoot .dots{margin-top:0}
+body.fit .pnext{margin-top:0}
+body.fit .bcard{padding:12px 14px 14px}
+body.fit .bhead{margin-bottom:6px}
+body.fit .bhead h2{font-size:20px}
+body.fit .trophy-svg{width:44px}
+body.fit .flabel{font-size:17px;letter-spacing:2px}
+body.fit .ctop{gap:2px;padding-bottom:6px}
+body.fit .cbot{padding-top:6px;gap:6px}
+body.fit .champbox{padding:5px 8px}
+body.fit .champbox b{font-size:18px}
+body.fit .pnext .btn{padding:7px 14px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
 .chip{border:1px solid var(--line);background:var(--bg2);border-radius:99px;padding:6px 13px;font-size:13px;font-weight:600;color:var(--muted)}
 .chip span{opacity:.7;font-weight:500;margin-left:4px}
@@ -1348,8 +1402,49 @@ function painelDots(){
 }
 function painelTop(){
   const seq = painelSeq(), it = seq[ui.cur ?? 0];
-  if(state.ko && it && it.m.stage === 'K') return `<section class="card bcard">${renderBracket(it.tie)}</section>`;
-  return `<div class="pgrid ${cfg().groups === 1 ? 'one' : ''}">${painelTables()}</div>`;
+  if(state.ko && it && it.m.stage === 'K') return `<div class="pfit"><section class="card bcard">${renderBracket(it.tie)}</section></div>`;
+  const n = cfg().groups + (cfg().best ? 1 : 0);   // tabelas (grupos + ranking dos melhores)
+  return `<div class="pfit"><div class="pgrid ${n === 1 ? 'one' : ''} n${n}">${painelTables()}</div></div>`;
+}
+// resumo dos artilheiros na lateral do painel
+function painelScorers(){
+  const d = isDuplas(), list = artilharia().filter(x => x.total > 0 || x.g > 0), rk = ranks(list, x => x.total);
+  const goals = state.matches.reduce((t, m) => t + (played(m) ? m.hg + m.ag : 0), 0), games = state.matches.filter(played).length;
+  const top = list.slice(0, 20);   // quantos aparecem é decidido em fitScorers (pelo espaço)
+  return `<aside class="card pside"><h2>⚽ Artilheiros</h2>
+    ${top.length ? `<ol class="scl">${top.map((x, i) => `<li class="${rk[i] === 1 ? 'top' : ''}">
+        <span class="sp">${rk[i]}</span><span class="sn"><b>${esc(x.name)}</b>${d ? `<small>${esc(x.team)}</small>` : ''}</span><span class="sg">${num(x.total)}</span></li>`).join('')}</ol>
+      <p class="muted small smore" data-total="${list.length}" style="margin:6px 0 0"></p>`
+    : `<p class="muted small">Ninguém marcou ainda.${d ? ' Nas duplas, marque o autor em "⚽ Quem fez os gols".' : ''}</p>`}
+    <div class="pstats"><div><b>${goals}</b><span>gols</span></div><div><b>${games}</b><span>jogos</span></div><div><b>${games ? (goals / games).toFixed(1).replace('.', ',') : '–'}</b><span>média</span></div></div>
+  </aside>`;
+}
+// no computador o painel ocupa exatamente a tela: a parte de cima encolhe (escala) para caber
+const fitMode = () => !!state && state.phase !== 'setup' && ui.tab === 'painel' && innerWidth >= 900 && innerHeight >= 520;
+function fitPainel(){
+  const box = document.getElementById('ptop'), el = box && box.firstElementChild;
+  if(!el) return;
+  el.style.transform = ''; el.style.width = '';
+  if(!document.body.classList.contains('fit')) return;
+  const W = box.clientWidth, H = box.clientHeight;
+  // chaveamento: altura das colunas calculada pelo espaço livre (em vez da altura fixa)
+  const bk = el.querySelector('.bk');
+  if(bk){
+    const n = +bk.dataset.outer || 2, h0 = parseFloat(bk.style.getPropertyValue('--H')) || 0;
+    const extra = el.scrollHeight - h0, slot = Math.max(34, Math.min(52, Math.floor((H - extra) / (n * 1.3))));
+    bk.style.setProperty('--slot', slot + 'px');
+    bk.style.setProperty('--H', Math.max(H - extra, n * slot * 1.15, 200) + 'px');
+  }
+  let sc = 1;
+  for(let k = 0; k < 4; k++){
+    el.style.width = (W / sc) + 'px';
+    const over = el.scrollWidth > W / sc + 1;   // conteúdo mais largo que a caixa (ex.: chaveamento)
+    const ns = Math.max(0.4, Math.min(1.6, H / el.scrollHeight, over ? W / el.scrollWidth : 1.6));   // encolhe ou cresce para ocupar o espaço
+    if(Math.abs(ns - sc) < 0.005){ sc = ns; break; }
+    sc = ns;
+  }
+  el.style.width = (W / sc) + 'px';
+  el.style.transform = Math.abs(sc - 1) > 0.01 ? `scale(${sc})` : '';
 }
 function renderPainel(){
   const seq = painelSeq(), it = painelCur(seq);
@@ -1372,7 +1467,7 @@ function renderPainel(){
     ? `<div class="pcta"><span>Fase de grupos concluída!</span><button class="btn primary" data-act="start-ko">Iniciar mata-mata →</button></div>` : '';
   const f = state.ko && tieResult('F');
   const champ = f && f.winner ? `<div class="pcta gold"><span>🏆 Campeão: <b>${esc(displayName(f.winner))}</b></span></div>` : '';
-  return `<div id="ptop">${painelTop()}</div>
+  return `<div class="pl"><div class="pmain"><div id="ptop" class="ptop">${painelTop()}</div>
     <section class="card pnav">
       <div class="chips">${chips}</div>
       <div class="navrow">
@@ -1382,15 +1477,16 @@ function renderPainel(){
       </div>
       <div class="match-big">${matchCard(it.m, { locked })}</div>
       ${extra}
-      <div class="dots" id="pdots">${painelDots()}</div>
-      <div class="row" style="justify-content:center;margin-top:12px">
-        ${next >= 0 ? `<button class="btn ghost" data-act="pgo" data-i="${next}">Próximo jogo sem placar →</button>` : ''}
-      </div>      ${cta}${champ}
-    </section>
-    <p class="muted small" style="text-align:center;margin-top:10px">Dica: use as setas ← → do teclado para passar os jogos.</p>`;
+      <div class="pfoot"><div class="dots" id="pdots">${painelDots()}</div>
+      ${next >= 0 ? `<div class="row pnext"><button class="btn ghost" data-act="pgo" data-i="${next}">Próximo jogo sem placar →</button></div>` : ''}</div>
+      ${cta}${champ}
+    </section></div>
+    ${painelScorers()}</div>
+    <p class="muted small ptip">Dica: use as setas ← → do teclado para passar os jogos.</p>`;
 }
 function refreshPainelLive(){
-  const t = document.getElementById('ptop'); if(t) t.innerHTML = painelTop();
+  const t = document.getElementById('ptop'); if(t){ t.innerHTML = painelTop(); fitPainel(); }
+  const sd = document.querySelector('.pside'); if(sd){ sd.outerHTML = painelScorers(); fitScorers(); }
   const d = document.getElementById('pdots'); if(d) d.innerHTML = painelDots();
 }
 
@@ -1481,7 +1577,7 @@ function renderBracket(curTie){
   const minW = nCols >= 6 ? 860 : nCols >= 4 ? 640 : nCols >= 2 ? 520 : 0;
   const one = B === 2 && !halves.R.length;
   return `<div class="bhead"><h2>Chaveamento</h2><span class="muted small">Clique num confronto para lançar o placar</span></div>
-  <div class="bwrap"><div class="bk" style="--H:${H}px;${outer >= 8 ? '--slot:46px;' : ''}grid-template-columns:${tpl.join(' ')};min-width:${minW}px;${one || B === 2 ? 'justify-content:center' : ''}">
+  <div class="bwrap"><div class="bk" data-outer="${outer}" style="--H:${H}px;${outer >= 8 ? '--slot:46px;' : ''}grid-template-columns:${tpl.join(' ')};min-width:${minW}px;${one || B === 2 ? 'justify-content:center' : ''}">
     ${heads.join('')}${cols.join('')}
   </div></div>`;
 }
@@ -1522,6 +1618,7 @@ function renderHome(){
 function render(){
   const ae = document.activeElement, key = ae && ae.dataset ? ae.dataset.k : null;
   let sel = null; if(key){ try { sel = [ae.selectionStart, ae.selectionEnd]; } catch(e){} }
+  document.body.classList.toggle('fit', fitMode());
   renderTop();
   if(!state) app.innerHTML = renderHome();
   else if(state.phase === 'setup') app.innerHTML = renderSetup();
@@ -1530,7 +1627,23 @@ function render(){
     const el = document.querySelector(`[data-k="${CSS.escape(key)}"]`);
     if(el && !el.disabled){ el.focus({ preventScroll:true }); if(sel && sel[0] != null) try { el.setSelectionRange(sel[0], sel[1]); } catch(e){} }
   }
+  fitAll();
 }
+// artilheiros: até 10 na tela normal; no modo ajustado, só os que cabem sem rolar
+function fitScorers(){
+  const side = document.querySelector('.pside'); if(!side) return;
+  const lis = [...side.querySelectorAll('.scl li')], more = side.querySelector('.smore'), total = more ? +more.dataset.total : 0;
+  let n = Math.min(lis.length, 10);
+  const apply = () => {
+    lis.forEach((li, i) => li.style.display = i < n ? '' : 'none');
+    if(more){ const rest = total - n; more.style.display = rest > 0 ? '' : 'none'; more.textContent = `+${rest} com gol. Lista completa na aba "Gols e cartões".`; }
+  };
+  apply();
+  if(document.body.classList.contains('fit')){ n = lis.length; apply(); while(n > 3 && side.scrollHeight > side.clientHeight + 1){ n--; apply(); } }
+}
+function fitAll(){ fitPainel(); fitScorers(); }
+addEventListener('resize', () => { if(fitMode() !== document.body.classList.contains('fit')) render(); else fitAll(); });
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
 let pending = false;
 function scheduleRender(){ if(pending) return; pending = true; setTimeout(() => { pending = false; render(); }, 0); }
 
