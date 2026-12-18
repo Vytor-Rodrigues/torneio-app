@@ -193,7 +193,7 @@ h3{font-family:var(--head);font-weight:700;text-transform:uppercase;letter-spaci
 .score:disabled{opacity:.7;background:transparent}
 .score.pen{width:44px;height:38px;font-size:20px}
 
-.sct{margin-top:10px;display:flex;justify-content:center}
+.sct{margin-top:10px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .sct button{border:1px solid var(--line);background:transparent;border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:600;color:var(--muted);display:inline-flex;gap:8px;align-items:center}
 .sct button:hover{color:var(--text);border-color:var(--line2)}
 .tag{font-size:11.5px;padding:1px 7px;border-radius:99px;background:var(--card2);color:var(--muted)}
@@ -476,6 +476,12 @@ function fmtTime(min){
   return m ? `${h}h ${String(m).padStart(2, '0')}min` : `${h}h`;
 }
 function newTeam(){ return { id:uid(), name:'', group:null, players:[{id:uid(),name:''},{id:uid(),name:''}] }; }
+// cartões do jogo por lado: { h:{ y, r }, a:{ y, r } } (y = amarelo, r = vermelho)
+const cardN = (m, s, k) => (m.cards && m.cards[s] && m.cards[s][k]) || 0;
+function adjustCard(m, s, k, dir){
+  if(!m.cards) m.cards = { h:{ y:0, r:0 }, a:{ y:0, r:0 } };
+  m.cards[s][k] = Math.max(0, Math.min(20, (m.cards[s][k] || 0) + dir));
+}
 function newMatch(o){ return Object.assign({ id:uid(), hg:null, ag:null, goals:{h:{},a:{}}, og:{h:{},a:{}} }, o); }
 
 /* ---------- formatos e tempo ---------- */
@@ -960,7 +966,7 @@ function renderTop(){
   }
   const c = cfg();
   const tabs = state.phase === 'setup' ? '' : `<nav class="tabs">${[
-    ['painel','Painel'],['rodadas','Rodadas'],['classificacao','Classificação'],['gols', isDuplas() ? 'Artilharia e gols' : 'Artilharia'],['mata','Mata-mata'],['torneio','Torneio']
+    ['painel','Painel'],['rodadas','Rodadas'],['classificacao','Classificação'],['gols', 'Gols e cartões'],['mata','Mata-mata'],['torneio','Torneio']
   ].map(([k, l]) => `<button class="tab ${ui.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}">${l}</button>`).join('')}</nav>`;
   topEl.innerHTML = `
     <div class="brand">
@@ -1086,12 +1092,14 @@ function matchCard(m, { label = '', locked = false } = {}){
   const ok = !!(h && a), p = played(m);
   const dis = locked || !ok;
   const wh = p && m.hg > m.ag, wa = p && m.ag > m.hg;
-  let extra = '';
+  let extra = '', btns = '';
+  const ck = 'c-' + m.id, yT = cardN(m, 'h', 'y') + cardN(m, 'a', 'y'), rT = cardN(m, 'h', 'r') + cardN(m, 'a', 'r');
+  if(ok) btns += `<button data-act="toggle-sc" data-mid="${ck}">🟨🟥 Cartões ${yT || rT ? `<span class="tag">${yT ? `🟨 ${yT}` : ''}${yT && rT ? ' · ' : ''}${rT ? `🟥 ${rT}` : ''}</span>` : ''} <span>${ui.open[ck] ? '▲' : '▼'}</span></button>`;
   if(isDuplas() && ok){
     const tot = (m.hg || 0) + (m.ag || 0), asg = assigned(m, 'h') + assigned(m, 'a');
     const over = (Number.isInteger(m.hg) && assigned(m, 'h') > m.hg) || (Number.isInteger(m.ag) && assigned(m, 'a') > m.ag);
     const tag = !p ? '' : over ? `<span class="tag bad">${asg}/${tot} · revisar</span>` : asg === tot ? `<span class="tag ok">${asg}/${tot}</span>` : `<span class="tag warn">${asg}/${tot}</span>`;
-    extra = `<div class="sct"><button data-act="toggle-sc" data-mid="${m.id}">⚽ Quem fez os gols ${tag} <span>${ui.open[m.id] ? '▲' : '▼'}</span></button></div>`;
+    btns = `<button data-act="toggle-sc" data-mid="${m.id}">⚽ Quem fez os gols ${tag} <span>${ui.open[m.id] ? '▲' : '▼'}</span></button>` + btns;
     if(ui.open[m.id]){
       extra += `<div class="scp">${['h','a'].map(s => {
         const own = team(sideTeam(m, s)), opp = team(sideTeam(m, other(s)));
@@ -1108,6 +1116,13 @@ function matchCard(m, { label = '', locked = false } = {}){
       <div class="note">${p ? 'Gol contra soma no placar de quem foi beneficiado e vale −1 na artilharia de quem fez.' : 'Lance o placar primeiro para marcar os autores dos gols.'}</div>`;
     }
   }
+  if(ok && ui.open[ck]){
+    extra += `<div class="scp">${['h','a'].map(s => { const id = s === 'h' ? h : a, at = k => `data-act="card" data-mid="${m.id}" data-side="${s}" data-ck="${k}"`;
+      return `<div class="scs"><div class="scs-h"><b>${esc(displayName(id))}</b></div>
+        ${stepRow('🟨 Amarelos', cardN(m, s, 'y'), at('y'), cardN(m, s, 'y') < 20, locked)}
+        ${stepRow('🟥 Vermelhos', cardN(m, s, 'r'), at('r'), cardN(m, s, 'r') < 20, locked)}</div>`; }).join('')}</div>`;
+  }
+  if(btns) extra = `<div class="sct">${btns}</div>` + extra;
   return `<div class="match ${p ? 'done' : ''}">
     ${label ? `<div class="mlabel">${label}</div>` : ''}
     <div class="mrow">${sideBlock(h, 'h', wh)}${scoreInput(m, 'h', dis)}<span class="x">×</span>${scoreInput(m, 'a', dis)}${sideBlock(a, 'a', wa)}</div>
@@ -1181,7 +1196,8 @@ function renderGoals(){
       <td class="big">${num(x.total)}</td></tr>`).join('')}</tbody></table></div>
     ${d && unassignedGoals() ? `<p class="muted small" style="margin:10px 0 0">${unassignedGoals()} gol(s) ainda sem autor marcado. Abra "Quem fez os gols" nos jogos para completar.</p>` : ''}
     <p class="muted small" style="margin:8px 0 0">Conta fase de grupos e mata-mata. Gols da disputa de pênaltis não contam.${d ? ' Gol contra vale −1.' : ''}</p></div>`;
-  if(!d) return artCard;
+  const cardCard = cardsTable();
+  if(!d) return `<div class="grid2" style="align-items:start">${artCard}${cardCard}</div>`;
   const tg = teamGoals(), rt = ranks(tg, x => x.gp);
   const teamCard = `<div class="card"><h2>Times com mais gols</h2><div class="tscroll"><table class="tbl">
     <thead><tr><th class="pos">#</th><th class="l">Dupla</th><th>Jogos</th><th>Gols</th><th class="hide-sm">Sofridos</th><th>Média</th></tr></thead>
@@ -1189,7 +1205,23 @@ function renderGoals(){
       <td class="pos"><span class="posb">${rt[i]}</span></td>
       <td class="l name">${esc(displayName(x.id))}${subNames(x.id) ? `<small>${esc(subNames(x.id))}</small>` : ''}</td>
       <td>${x.j}</td><td class="big">${x.gp}</td><td class="hide-sm">${x.gc}</td><td>${x.j ? (x.gp / x.j).toFixed(1).replace('.', ',') : '–'}</td></tr>`).join('')}</tbody></table></div></div>`;
-  return `<div class="grid2" style="align-items:start">${artCard}${teamCard}</div>`;
+  return `<div class="grid2" style="align-items:start">${artCard}${teamCard}${cardCard}</div>`;
+}
+// cartões somados por time em todos os jogos (grupos e mata-mata)
+function cardTotals(){
+  const map = {}; state.teams.forEach(t => map[t.id] = { id:t.id, y:0, r:0 });
+  state.matches.forEach(m => { const [h, a] = teamsOf(m); [[h, 'h'], [a, 'a']].forEach(([id, s]) => { if(id && map[id]){ map[id].y += cardN(m, s, 'y'); map[id].r += cardN(m, s, 'r'); } }); });
+  return Object.values(map).filter(x => x.y || x.r)
+    .sort((x, y) => (y.r - x.r) || (y.y - x.y) || displayName(x.id).localeCompare(displayName(y.id)));
+}
+function cardsTable(){
+  const rows = cardTotals(), ty = rows.reduce((t, x) => t + x.y, 0), tr = rows.reduce((t, x) => t + x.r, 0);
+  return `<div class="card"><h2>Cartões</h2>${!rows.length ? '<p class="muted small">Nenhum cartão lançado ainda. Abra "🟨🟥 Cartões" em qualquer jogo para marcar.</p>'
+    : `<div class="tscroll"><table class="tbl">
+    <thead><tr><th class="pos">#</th><th class="l">${isDuplas() ? 'Dupla' : 'Jogador'}</th><th>🟨</th><th>🟥</th><th>Total</th></tr></thead>
+    <tbody>${rows.map((x, i) => `<tr><td class="pos"><span class="posb">${i + 1}</span></td>
+      <td class="l name">${esc(displayName(x.id))}</td><td>${x.y}</td><td>${x.r}</td><td class="big">${x.y + x.r}</td></tr>`).join('')}</tbody></table></div>
+    <p class="muted small" style="margin:8px 0 0">No torneio: 🟨 ${ty} amarelo${ty === 1 ? '' : 's'} · 🟥 ${tr} vermelho${tr === 1 ? '' : 's'}. Ordem: mais vermelhos, depois mais amarelos.</p>`}</div>`;
 }
 function tieCard(id){
   const t = state.ko.ties[id]; if(!t) return '';
@@ -1540,6 +1572,7 @@ document.addEventListener('click', e => {
     case 'start': startTournament(); break;
     case 'tab': ui.tab = d.tab; save(); render(); window.scrollTo({ top:0 }); return;
     case 'toggle-sc': ui.open[d.mid] = !ui.open[d.mid]; break;
+    case 'card': { const m = getMatch(d.mid); if(m) adjustCard(m, d.side, d.ck, +d.dir); break; }
     case 'adj': { const m = getMatch(d.mid); if(m) adjust(m, d.kind, d.side, d.pid, +d.dir); break; }
     case 'pstep': ui.cur = (ui.cur || 0) + (+d.dir); break;
     case 'pgo': ui.cur = +d.i; if(ui.tab !== 'painel'){ ui.tab = 'painel'; save(); render(); window.scrollTo({ top:0 }); return; } break;
